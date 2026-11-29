@@ -18,7 +18,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [ ] Accidental collision handling (beams dropped on purpose: eighths use individual stems and flags)
 - [x] Larger staff on phones (2-line layout, now the default)
 - [ ] Check wide and tablet layouts
-- [ ] Step/degree labels: verify against the web app for every pattern
+- [x] Step/degree labels: verified against the web app for every pattern (parity test)
 
 ## 3. Settings and app chrome
 - [x] Persist last key, scale, pattern, tempo and loop (SharedPreferences; move to DataStore if settings grow)
@@ -37,8 +37,8 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [ ] Keep the APK size reasonable (currently ~20 MB)
 
 ## 5. Interval patterns
-- [ ] Verify Seconds … Sevenths sequences note-for-note against the web app
-- [ ] Unit tests: Kotlin `sequenceForChart` vs output from `sequence.ts` for all 26 scales × 14 keys × 7 patterns
+- [x] Verify Seconds … Sevenths sequences note-for-note against the web app
+- [x] Unit tests: Kotlin `sequenceForChart` vs output from `sequence.ts` for all 26 scales × 14 keys × 7 patterns (`SequenceParityTest`; 2,548 cases)
 
 ## 6. Platform quality
 - [ ] Adaptive launcher icon (currently a placeholder)

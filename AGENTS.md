@@ -68,8 +68,12 @@ controls out of a settings menu: put them in a tab or leave them out.
   when the web app's data changes; don't hand-edit. Notes carry spelling (`name`/`accidental`) plus
   `flat_*`/`sharp_*` alternates (not yet used here).
 - **Sequence logic** (`sequenceForChart`) must stay behaviorally identical to `sequence.ts`: every
-  pattern is a 16-eighth, two-measure phrase that loops cleanly. When changing either, compare against
-  the other.
+  pattern is a 16-eighth, two-measure phrase that loops cleanly. `SequenceParityTest` enforces this for
+  all 2,548 scale × key × pattern combinations against `app/src/test/resources/sequence-fixtures.json`,
+  which `node tools/gen-sequence-fixtures.mjs` generates from the web app's real `sequence.ts` (Node 22.18+;
+  pass the web app path if it is not at `../jazz-patterns/projects/web`). When `scales.json` or
+  `sequence.ts` changes, re-copy the data, regenerate, run `./gradlew testDebugUnitTest`, and commit the
+  fixture. The test also fails if the fixture is older than the app's `scales.json`.
 - **Accidentals**: every sharp/flat is written on its note and there is no key signature, matching the web app and print book. The Auto/Sharps/Flats preference swaps the displayed spelling only (`Note.spelled`); the data's alternates exist only for the ten black keys, so the octave never changes and playback uses `midi`.
 - **Notation** (`Staff.kt`): no library. Draws lines/beams with Canvas and glyphs (clef, noteheads,
   accidentals, time sig) from Bravura via SMuFL code points. All geometry is in staff-space units, so it

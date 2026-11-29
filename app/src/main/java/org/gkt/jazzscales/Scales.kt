@@ -44,12 +44,15 @@ data class Chart(
 fun prettyChord(chord: String): String =
     chord.replace(Regex("(?<=^[A-G])b"), "♭").replace(Regex("b(?=\\d)"), "♭").replace('#', '♯')
 
-class ScaleData(val keys: List<String>, val scales: List<String>, private val charts: List<Chart>) {
+class ScaleData(val keys: List<String>, val scales: List<String>, val charts: List<Chart>) {
     fun chart(key: String, scale: String): Chart? = charts.firstOrNull { it.key == key && it.scale == scale }
 
     companion object {
-        fun load(context: Context): ScaleData {
-            val text = context.assets.open("scales.json").bufferedReader().use { it.readText() }
+        fun load(context: Context): ScaleData =
+            parse(context.assets.open("scales.json").bufferedReader().use { it.readText() })
+
+        /** Parses `scales.json`; separate from [load] so it can run in plain JVM unit tests. */
+        fun parse(text: String): ScaleData {
             val root = JSONObject(text)
             val keys = root.getJSONArray("keys").let { a -> List(a.length()) { a.getString(it) } }
             val scales = root.getJSONArray("scales").let { a -> List(a.length()) { a.getJSONObject(it).getString("name") } }
