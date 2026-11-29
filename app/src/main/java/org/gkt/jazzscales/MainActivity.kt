@@ -11,7 +11,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -31,8 +34,9 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Switch
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -46,11 +50,11 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
 
@@ -134,7 +138,14 @@ fun JazzScalesApp() {
     }
 
     Scaffold(
-        topBar = { CenterAlignedTopAppBar(title = { Text("Jazz Scales") }) },
+        topBar = {
+            CenterAlignedTopAppBar(
+                title = {
+                    // The chord that matches the scale; the app name isn't needed on screen.
+                    Text(chart?.let { prettyChord(it.chord) } ?: "Jazz Scales", style = MaterialTheme.typography.headlineMedium)
+                },
+            )
+        },
         floatingActionButton = {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (playing) {
@@ -168,29 +179,16 @@ fun JazzScalesApp() {
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
+                .padding(horizontal = 16.dp, vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            if (chart != null) {
-                Text(
-                    prettyChord(chart.chord),
-                    style = MaterialTheme.typography.headlineMedium,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-            }
-
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Dropdown("Key", key, data.keys, Modifier.weight(1f)) { key = it; stop() }
                 Dropdown("Scale", scale, data.scales, Modifier.weight(2.2f)) { scale = it; stop() }
             }
 
             val patternIndex = INTERVAL_PATTERNS.indexOfFirst { it.id == patternId }.coerceAtLeast(0)
-            Column {
-                Text(
-                    "Intervals: ${INTERVAL_PATTERNS[patternIndex].label}",
-                    style = MaterialTheme.typography.labelLarge,
-                )
+            SliderRow("Intervals", INTERVAL_PATTERNS[patternIndex].label) { m ->
                 Slider(
                     value = patternIndex.toFloat(),
                     onValueChange = {
@@ -199,6 +197,7 @@ fun JazzScalesApp() {
                     },
                     valueRange = 0f..(INTERVAL_PATTERNS.size - 1).toFloat(),
                     steps = INTERVAL_PATTERNS.size - 2,
+                    modifier = m,
                 )
             }
 
@@ -209,60 +208,84 @@ fun JazzScalesApp() {
                 }
             }
 
+            // Always visible: the two things you change while playing.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Loop", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                Switch(checked = loop, onCheckedChange = { loop = it })
-            }
-
-            Column {
-                Text("Tempo: ${bpm.toInt()} BPM", style = MaterialTheme.typography.labelLarge)
-                Slider(
-                    value = bpm,
-                    onValueChange = { bpm = it; player.bpm = it.toInt() },
-                    valueRange = 40f..200f,
-                )
-            }
-
-            Dropdown("Feel", feel.label, SWING_FEELS.map { it.label }, Modifier.fillMaxWidth()) { label ->
-                feelId = SWING_FEELS.first { it.label == label }.id
-            }
-            Column {
-                Text("Off-beat accent: ${accent.toInt()}", style = MaterialTheme.typography.labelLarge)
-                Slider(value = accent, onValueChange = { accent = it }, valueRange = 0f..60f, enabled = swung)
-                Text("Down-beat level: ${downbeat.toInt()}", style = MaterialTheme.typography.labelLarge)
-                Slider(value = downbeat, onValueChange = { downbeat = it }, valueRange = 30f..120f, enabled = swung)
-            }
-
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(3f)) {
-                    Text("Accidentals", style = MaterialTheme.typography.labelLarge)
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                        Accidentals.entries.forEachIndexed { i, option ->
-                            SegmentedButton(
-                                selected = option == accidentals,
-                                onClick = { accidentals = option },
-                                shape = SegmentedButtonDefaults.itemShape(i, Accidentals.entries.size),
-                            ) { Text(option.label, maxLines = 1) }
-                        }
-                    }
+                SliderRow("Tempo", "${bpm.toInt()} BPM", Modifier.weight(1f)) { m ->
+                    Slider(
+                        value = bpm,
+                        onValueChange = { bpm = it; player.bpm = it.toInt() },
+                        valueRange = 40f..200f,
+                        modifier = m,
+                    )
                 }
-                Column(Modifier.weight(2f)) {
-                    Text("Staff lines", style = MaterialTheme.typography.labelLarge)
-                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                        listOf(1, 2).forEachIndexed { i, option ->
-                            SegmentedButton(
-                                selected = option == lines,
-                                onClick = { lines = option },
-                                shape = SegmentedButtonDefaults.itemShape(i, 2),
-                            ) { Text(option.toString()) }
-                        }
-                    }
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Loop", style = MaterialTheme.typography.labelMedium)
+                    Switch(checked = loop, onCheckedChange = { loop = it })
                 }
             }
 
-            // Leave room so the FAB never covers the slider.
-            Row(Modifier.padding(bottom = 72.dp)) {}
+            // Everything below has a sensible default, so it lives in tabs rather than a settings screen.
+            var tab by rememberSaveable { mutableIntStateOf(0) }
+            TabRow(selectedTabIndex = tab) {
+                listOf("Feel", "Notation").forEachIndexed { i, title ->
+                    Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title) })
+                }
+            }
+            when (tab) {
+                0 -> {
+                    Dropdown("Feel", feel.label, SWING_FEELS.map { it.label }, Modifier.fillMaxWidth()) { label ->
+                        feelId = SWING_FEELS.first { it.label == label }.id
+                    }
+                    SliderRow("Off-beat accent", accent.toInt().toString()) { m ->
+                        Slider(value = accent, onValueChange = { accent = it }, valueRange = 0f..60f, enabled = swung, modifier = m)
+                    }
+                    SliderRow("Down-beat level", downbeat.toInt().toString()) { m ->
+                        Slider(value = downbeat, onValueChange = { downbeat = it }, valueRange = 30f..120f, enabled = swung, modifier = m)
+                    }
+                }
+                else -> Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.weight(3f)) {
+                        Text("Accidentals", style = MaterialTheme.typography.labelLarge)
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                            Accidentals.entries.forEachIndexed { i, option ->
+                                SegmentedButton(
+                                    selected = option == accidentals,
+                                    onClick = { accidentals = option },
+                                    shape = SegmentedButtonDefaults.itemShape(i, Accidentals.entries.size),
+                                ) { Text(option.label, maxLines = 1) }
+                            }
+                        }
+                    }
+                    Column(Modifier.weight(2f)) {
+                        Text("Staff lines", style = MaterialTheme.typography.labelLarge)
+                        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                            listOf(1, 2).forEachIndexed { i, option ->
+                                SegmentedButton(
+                                    selected = option == lines,
+                                    onClick = { lines = option },
+                                    shape = SegmentedButtonDefaults.itemShape(i, 2),
+                                ) { Text(option.toString()) }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Leave room so the FAB never covers the last control.
+            Spacer(Modifier.height(72.dp))
         }
+    }
+}
+
+/** A slider with its label and current value on the left, so each control takes one row. */
+@Composable
+private fun SliderRow(label: String, value: String, modifier: Modifier = Modifier, slider: @Composable (Modifier) -> Unit) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.width(104.dp)) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+        }
+        slider(Modifier.weight(1f))
     }
 }
 

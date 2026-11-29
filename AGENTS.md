@@ -44,12 +44,23 @@ app/src/main/java/org/gkt/jazzscales/
   Scales.kt        data model, scales.json loader, sequenceForChart() — port of web sequence.ts
   PianoPlayer.kt   sampler + sequencer on AudioTrack (see below)
   Staff.kt         Compose Canvas notation renderer (see below)
-  MainActivity.kt  Material 3 UI: key/scale dropdowns, interval chips, staff card, tempo, Play/Stop
+  Swing.kt        swing timing and velocity (plain Kotlin, unit-tested)
+  MainActivity.kt  Material 3 UI (see Screen layout)
 app/src/main/assets/
   scales.json      copied verbatim from ../jazz-patterns/projects/web/src/data/scales.json
   Bravura.otf      SMuFL music font (SIL OFL)
   piano/<midi>.pcm raw 44.1 kHz mono s16le piano samples, MIDI 48–96 (28 files)
 ```
+
+## Screen layout
+
+One screen that fits a phone without scrolling. The chord symbol is the top-bar title. Always visible:
+Key and Scale, an Intervals slider (Steps to Sevenths), the staff, and Tempo with the Loop switch;
+Play/Pause/Resume and Stop float bottom-right. Controls with sensible defaults live in two tabs, not
+a settings screen: **Feel** (swing preset, off-beat accent, down-beat level) and **Notation**
+(Accidentals, Staff lines). A planned **Instrument** tab would hold the picker and octave control.
+Each slider is a `SliderRow` with its label and value on the left so it takes one row. Keep new
+controls out of a settings menu: put them in a tab or leave them out.
 
 ## Key design decisions
 
