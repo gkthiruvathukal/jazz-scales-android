@@ -19,21 +19,26 @@ The app is free for anyone to use. It has no accounts, no ads, no analytics and 
 
 ## What it does today
 
-- **26 scales in 14 keys**, using the same data as the web app and the printed book.
+- **26 scales in 14 keys**, using the same data as the web app and the printed book, with the
+  matching chord symbol (Cmaj7, Cm7b5, C7alt ...) shown at the top.
 - **Notation** drawn on a Compose Canvas with the [Bravura](https://github.com/steinbergmedia/bravura)
-  music font (SMuFL). It scales to any screen width and uses no notation library.
+  music font (SMuFL). One or two staff lines, accidentals shown as Auto, Sharps or Flats, and no
+  notation library.
 - **Piano playback** from bundled Splendid Grand Piano samples, with sample-accurate timing so
-  the tempo stays steady.
+  the tempo stays steady. Play, pause, resume, stop and loop.
+- **Swing feels** after Ethan Iverson's "Take a Swing at It": Straight 1:1, 5-based 3:2, Triplet 2:1,
+  Dotted 3:1, 7-based 4:3 and 9-based 5:4, with an off-beat accent and a down-beat level.
 - **Interval patterns**: Steps, Seconds, Thirds through Sevenths, as looping two-measure phrases
   built from the scale's own tones.
 - **Note highlight** that follows playback, plus an adjustable tempo.
+- **Your settings are remembered** between launches.
 - **Material 3 with dynamic color**, following the system light or dark theme.
 
 ## Coming next
 
-Pause and resume, swing feels, key signatures, sharps or flats preference, more instruments with
-per-instrument octave, saved settings, an About screen, and a signed release build. The full list
-is in [TODO.md](TODO.md).
+More instruments with a per-instrument octave, a theme toggle, an About screen, tests that compare
+the interval patterns with the web app, and a signed release build. The full list is in
+[TODO.md](TODO.md).
 
 ## Build and run
 

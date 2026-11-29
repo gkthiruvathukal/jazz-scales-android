@@ -75,6 +75,18 @@ class ScaleData(val keys: List<String>, val scales: List<String>, private val ch
     }
 }
 
+/** Swing feel presets: long:short ratio of an eighth-note pair (after Ethan Iverson's "Take a Swing at It"). */
+data class Feel(val id: String, val label: String, val ratio: Double)
+
+val SWING_FEELS = listOf(
+    Feel("straight", "Straight (1:1)", 1.0),
+    Feel("5-based", "5-based (3:2)", 3.0 / 2),
+    Feel("triplet", "Triplet (2:1)", 2.0),
+    Feel("dotted", "Dotted (3:1)", 3.0),
+    Feel("7-based", "7-based (4:3)", 4.0 / 3),
+    Feel("9-based", "9-based (5:4)", 5.0 / 4),
+)
+
 data class IntervalPattern(val id: String, val label: String, val skip: Int)
 
 val INTERVAL_PATTERNS = listOf(

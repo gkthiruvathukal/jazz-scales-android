@@ -30,6 +30,17 @@ class PianoPlayer(private val context: Context) {
     @Volatile var bpm: Int = 100
     @Volatile var loop: Boolean = true
 
+    /**
+     * Long:short ratio of each eighth-note pair (1.0 = straight, 2.0 = triplet feel, 3.0 = dotted).
+     * The off-beat lands at ratio/(ratio+1) of the beat. Like the web app, accent and down-beat
+     * level apply only when swung. Read on every note, so changes take effect while playing.
+     */
+    @Volatile var swingRatio: Double = 1.0
+    /** Extra MIDI velocity on the off-beat note when swung. */
+    @Volatile var accent: Int = 20
+    /** MIDI velocity of the down-beat note when swung. */
+    @Volatile var downbeat: Int = 100
+
     /** While true the sound fades out and the sequencer holds its place; clear it to resume. */
     @Volatile var paused: Boolean = false
         private set
@@ -130,16 +141,22 @@ class PianoPlayer(private val context: Context) {
                     }
                 }
                 while (!isPaused && scheduling && nextStart < blockEnd) {
-                    val midi = midiNotes[nextIdx]
+                    val idx = nextIdx
+                    val midi = midiNotes[idx]
                     val base = bases.minBy { kotlin.math.abs(it - midi) }
+                    val ratio = swingRatio // read once so a live change can't split a pair
+                    val velocity = noteVelocity(idx, ratio, accent, downbeat)
                     if (voices.size >= MAX_VOICES) voices.removeAt(0)
-                    voices += Voice(bank.getValue(base), 2.0.pow((midi - base) / 12.0), 0.7f, (nextStart - frame).toInt())
-                    onNote(nextIdx)
+                    voices += Voice(
+                        bank.getValue(base), 2.0.pow((midi - base) / 12.0),
+                        0.6f * velocity / BASE_VELOCITY, (nextStart - frame).toInt(),
+                    )
+                    onNote(idx)
                     nextIdx++
                     if (nextIdx == midiNotes.size) {
                         if (loop) nextIdx = 0 else scheduling = false
                     }
-                    nextStart += (60.0 / bpm / 2.0 * SAMPLE_RATE).toLong() // one eighth note
+                    nextStart += (advanceFraction(idx, midiNotes.size, ratio) * 60.0 / bpm * SAMPLE_RATE).toLong()
                 }
 
                 mix.fill(0f)

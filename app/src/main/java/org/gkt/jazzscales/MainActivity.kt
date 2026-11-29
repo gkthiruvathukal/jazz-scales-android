@@ -95,6 +95,11 @@ fun JazzScalesApp() {
     var bpm by remember { mutableFloatStateOf(prefs.getFloat("bpm", 100f).coerceIn(40f, 200f)) }
     var loop by remember { mutableStateOf(prefs.getBoolean("loop", true)) }
     var lines by remember { mutableIntStateOf(prefs.getInt("lines", 2).coerceIn(1, 2)) }
+    var feelId by remember {
+        mutableStateOf(prefs.getString("feel", null)?.takeIf { id -> SWING_FEELS.any { it.id == id } } ?: "straight")
+    }
+    var accent by remember { mutableFloatStateOf(prefs.getInt("accent", 20).coerceIn(0, 60).toFloat()) }
+    var downbeat by remember { mutableFloatStateOf(prefs.getInt("downbeat", 100).coerceIn(30, 120).toFloat()) }
     var accidentals by remember { mutableStateOf(Accidentals.fromName(prefs.getString("accidentals", null))) }
     var playing by remember { mutableStateOf(false) }
     var paused by remember { mutableStateOf(false) }
@@ -105,13 +110,21 @@ fun JazzScalesApp() {
     // Same notes and pitches; only the displayed spelling of black keys changes.
     val shown = remember(seq, accidentals) { seq?.let { s -> s.copy(notes = s.notes.map { it.spelled(accidentals) }) } }
 
-    LaunchedEffect(key, scale, patternId, bpm, loop, accidentals, lines) {
+    LaunchedEffect(key, scale, patternId, bpm, loop, accidentals, lines, feelId, accent, downbeat) {
         prefs.edit()
             .putString("key", key).putString("scale", scale).putString("pattern", patternId)
             .putFloat("bpm", bpm).putBoolean("loop", loop).putString("accidentals", accidentals.name).putInt("lines", lines)
+            .putString("feel", feelId).putInt("accent", accent.toInt()).putInt("downbeat", downbeat.toInt())
             .apply()
     }
     LaunchedEffect(loop) { player.loop = loop }
+    val feel = SWING_FEELS.first { it.id == feelId }
+    val swung = feel.ratio > 1.0
+    LaunchedEffect(feel, accent, downbeat) {
+        player.swingRatio = feel.ratio
+        player.accent = accent.toInt()
+        player.downbeat = downbeat.toInt()
+    }
 
     fun stop() {
         player.stop()
@@ -196,6 +209,30 @@ fun JazzScalesApp() {
                 }
             }
 
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Loop", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Switch(checked = loop, onCheckedChange = { loop = it })
+            }
+
+            Column {
+                Text("Tempo: ${bpm.toInt()} BPM", style = MaterialTheme.typography.labelLarge)
+                Slider(
+                    value = bpm,
+                    onValueChange = { bpm = it; player.bpm = it.toInt() },
+                    valueRange = 40f..200f,
+                )
+            }
+
+            Dropdown("Feel", feel.label, SWING_FEELS.map { it.label }, Modifier.fillMaxWidth()) { label ->
+                feelId = SWING_FEELS.first { it.label == label }.id
+            }
+            Column {
+                Text("Off-beat accent: ${accent.toInt()}", style = MaterialTheme.typography.labelLarge)
+                Slider(value = accent, onValueChange = { accent = it }, valueRange = 0f..60f, enabled = swung)
+                Text("Down-beat level: ${downbeat.toInt()}", style = MaterialTheme.typography.labelLarge)
+                Slider(value = downbeat, onValueChange = { downbeat = it }, valueRange = 30f..120f, enabled = swung)
+            }
+
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(3f)) {
                     Text("Accidentals", style = MaterialTheme.typography.labelLarge)
@@ -223,19 +260,6 @@ fun JazzScalesApp() {
                 }
             }
 
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Loop", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                Switch(checked = loop, onCheckedChange = { loop = it })
-            }
-
-            Column {
-                Text("Tempo: ${bpm.toInt()} BPM", style = MaterialTheme.typography.labelLarge)
-                Slider(
-                    value = bpm,
-                    onValueChange = { bpm = it; player.bpm = it.toInt() },
-                    valueRange = 40f..200f,
-                )
-            }
             // Leave room so the FAB never covers the slider.
             Row(Modifier.padding(bottom = 72.dp)) {}
         }

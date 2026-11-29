@@ -6,8 +6,8 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 ## 1. Transport and feel
 - [x] Pause / resume in place (80 ms fade, schedule held; Stop resets)
 - [x] Loop toggle in the UI
-- [ ] Swing presets: Straight 1:1, 5-based 3:2, Triplet 2:1, Dotted 3:1, 7-based 4:3, 9-based 5:4
-- [ ] Off-beat accent and down-beat level (active for swung feels)
+- [x] Swing presets: Straight 1:1, 5-based 3:2, Triplet 2:1, Dotted 3:1, 7-based 4:3, 9-based 5:4 (timing measured on the emulator and unit-tested)
+- [x] Off-beat accent and down-beat level (active for swung feels)
 - [x] Note highlight stays in sync through pause/resume and loop
 - [ ] Audible-time highlight sync (events currently fire about one buffer early)
 
