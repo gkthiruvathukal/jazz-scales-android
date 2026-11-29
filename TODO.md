@@ -4,11 +4,11 @@ Reference behavior: `../jazz-patterns/projects/web` (README feature list, `src/`
 Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order.
 
 ## 1. Transport and feel
-- [ ] Pause / resume in place (Stop currently resets)
-- [ ] Loop toggle in the UI (player already supports `loop`)
+- [x] Pause / resume in place (80 ms fade, schedule held; Stop resets)
+- [x] Loop toggle in the UI
 - [ ] Swing presets: Straight 1:1, 5-based 3:2, Triplet 2:1, Dotted 3:1, 7-based 4:3, 9-based 5:4
 - [ ] Off-beat accent and down-beat level (active for swung feels)
-- [ ] Note highlight stays in sync through pause/resume and loop
+- [x] Note highlight stays in sync through pause/resume and loop
 - [ ] Audible-time highlight sync (events currently fire about one buffer early)
 
 ## 2. Notation
@@ -20,7 +20,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [ ] Step/degree labels: verify against the web app for every pattern
 
 ## 3. Settings and app chrome
-- [ ] Persist last key, scale, pattern, tempo and settings (DataStore)
+- [x] Persist last key, scale, pattern, tempo and loop (SharedPreferences; move to DataStore if settings grow)
 - [ ] In-app dark / light / system theme toggle
 - [ ] Version shown in the app, with a link to releases
 - [ ] About screen: project description, free-for-all statement, links, QR codes (GitHub Sponsors, Loyola CS giving)

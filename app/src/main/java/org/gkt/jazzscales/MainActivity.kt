@@ -1,5 +1,6 @@
 package org.gkt.jazzscales
 
+import android.content.Context
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -25,6 +26,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.darkColorScheme
@@ -34,12 +37,14 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -74,42 +79,67 @@ fun JazzScalesApp() {
     val player = remember { PianoPlayer(context) }
     DisposableEffect(Unit) { onDispose { player.stop() } }
 
-    var key by remember { mutableStateOf("C") }
-    var scale by remember { mutableStateOf(data.scales.first()) }
-    var patternId by remember { mutableStateOf("steps") }
-    var bpm by remember { mutableFloatStateOf(100f) }
+    // Last-used settings, validated against the data in case it changed.
+    val prefs = remember { context.getSharedPreferences("settings", Context.MODE_PRIVATE) }
+    var key by remember { mutableStateOf(prefs.getString("key", null)?.takeIf { it in data.keys } ?: "C") }
+    var scale by remember {
+        mutableStateOf(prefs.getString("scale", null)?.takeIf { it in data.scales } ?: data.scales.first())
+    }
+    var patternId by remember {
+        mutableStateOf(prefs.getString("pattern", null)?.takeIf { id -> INTERVAL_PATTERNS.any { it.id == id } } ?: "steps")
+    }
+    var bpm by remember { mutableFloatStateOf(prefs.getFloat("bpm", 100f).coerceIn(40f, 200f)) }
+    var loop by remember { mutableStateOf(prefs.getBoolean("loop", true)) }
     var playing by remember { mutableStateOf(false) }
+    var paused by remember { mutableStateOf(false) }
     var playingIndex by remember { mutableIntStateOf(-1) }
 
     val chart = data.chart(key, scale)
     val seq = remember(chart, patternId) { chart?.let { sequenceForChart(it, patternId) } }
 
+    LaunchedEffect(key, scale, patternId, bpm, loop) {
+        prefs.edit()
+            .putString("key", key).putString("scale", scale).putString("pattern", patternId)
+            .putFloat("bpm", bpm).putBoolean("loop", loop)
+            .apply()
+    }
+    LaunchedEffect(loop) { player.loop = loop }
+
     fun stop() {
         player.stop()
         playing = false
+        paused = false
         playingIndex = -1
     }
 
     Scaffold(
         topBar = { CenterAlignedTopAppBar(title = { Text("Jazz Scales") }) },
         floatingActionButton = {
-            ExtendedFloatingActionButton(
-                onClick = {
-                    if (playing) {
-                        stop()
-                    } else if (seq != null) {
-                        playing = true
-                        player.bpm = bpm.toInt()
-                        player.play(
-                            seq.notes.map { it.midi },
-                            onNote = { playingIndex = it },
-                            onFinished = { playing = false; playingIndex = -1 },
-                        )
-                    }
-                },
-                text = { Text(if (playing) "Stop" else "Play") },
-                icon = {},
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (playing) {
+                    SmallFloatingActionButton(onClick = { stop() }) { Text("Stop") }
+                }
+                ExtendedFloatingActionButton(
+                    onClick = {
+                        when {
+                            playing && paused -> { player.resume(); paused = false }
+                            playing -> { player.pause(); paused = true }
+                            seq != null -> {
+                                playing = true
+                                player.bpm = bpm.toInt()
+                                player.loop = loop
+                                player.play(
+                                    seq.notes.map { it.midi },
+                                    onNote = { playingIndex = it },
+                                    onFinished = { playing = false; paused = false; playingIndex = -1 },
+                                )
+                            }
+                        }
+                    },
+                    text = { Text(if (!playing) "Play" else if (paused) "Resume" else "Pause") },
+                    icon = {},
+                )
+            }
         },
     ) { padding ->
         Column(
@@ -147,6 +177,11 @@ fun JazzScalesApp() {
                     if (seq != null) Staff(seq, playingIndex)
                     else Text("No chart for $key $scale")
                 }
+            }
+
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Loop", style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Switch(checked = loop, onCheckedChange = { loop = it })
             }
 
             Column {

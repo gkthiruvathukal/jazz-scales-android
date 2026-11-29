@@ -19,6 +19,7 @@ class PianoPlayer(private val context: Context) {
         const val SAMPLE_RATE = 44100
         const val BLOCK = 512
         const val MAX_VOICES = 24
+        const val PAUSE_FADE_SECONDS = 0.08f
     }
 
     private class Voice(val data: ShortArray, val rate: Double, val gain: Float, var delay: Int) {
@@ -28,6 +29,10 @@ class PianoPlayer(private val context: Context) {
 
     @Volatile var bpm: Int = 100
     @Volatile var loop: Boolean = true
+
+    /** While true the sound fades out and the sequencer holds its place; clear it to resume. */
+    @Volatile var paused: Boolean = false
+        private set
 
     private var samples: Map<Int, ShortArray>? = null
     private var thread: Thread? = null
@@ -49,6 +54,7 @@ class PianoPlayer(private val context: Context) {
     /** Play [midiNotes] as eighth notes. [onNote] gets the index of each note as it is scheduled. */
     fun play(midiNotes: List<Int>, onNote: (Int) -> Unit, onFinished: () -> Unit) {
         stop()
+        paused = false
         running = true
         thread = Thread({
             try {
@@ -63,8 +69,13 @@ class PianoPlayer(private val context: Context) {
         }
     }
 
+    fun pause() { paused = true }
+
+    fun resume() { paused = false }
+
     fun stop() {
         running = false
+        paused = false
         thread?.join(500)
         thread = null
     }
@@ -101,12 +112,24 @@ class PianoPlayer(private val context: Context) {
         var nextStart = 0L
         var nextIdx = 0
         var scheduling = true
+        var gain = 1f // pause fade: ramps to 0 when paused, back to 1 on resume
+        val fadeStep = 1f / (PAUSE_FADE_SECONDS * SAMPLE_RATE)
+        val silence = ShortArray(BLOCK)
 
         track.play()
         try {
             while (running) {
                 val blockEnd = frame + BLOCK
-                while (scheduling && nextStart < blockEnd) {
+                val isPaused = paused
+                if (isPaused) {
+                    nextStart += BLOCK // hold the schedule so resuming continues in place
+                    if (gain <= 0f) { // fully faded: freeze voices and write silence
+                        track.write(silence, 0, BLOCK)
+                        frame = blockEnd
+                        continue
+                    }
+                }
+                while (!isPaused && scheduling && nextStart < blockEnd) {
                     val midi = midiNotes[nextIdx]
                     val base = bases.minBy { kotlin.math.abs(it - midi) }
                     if (voices.size >= MAX_VOICES) voices.removeAt(0)
@@ -133,8 +156,10 @@ class PianoPlayer(private val context: Context) {
                     v.delay = 0
                     if (v.done) it.remove()
                 }
+                val target = if (isPaused) 0f else 1f
                 for (i in 0 until BLOCK) {
-                    out[i] = (mix[i].coerceIn(-1f, 1f) * 32767f).toInt().toShort()
+                    gain = if (gain < target) minOf(target, gain + fadeStep) else maxOf(target, gain - fadeStep)
+                    out[i] = (mix[i] * gain).coerceIn(-1f, 1f).times(32767f).toInt().toShort()
                 }
                 track.write(out, 0, BLOCK)
                 frame = blockEnd
