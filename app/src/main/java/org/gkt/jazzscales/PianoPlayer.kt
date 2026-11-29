@@ -36,6 +36,8 @@ class PianoPlayer(private val context: Context) {
      * level apply only when swung. Read on every note, so changes take effect while playing.
      */
     @Volatile var swingRatio: Double = 1.0
+    /** Playback-only transposition in semitones (octave control x 12). The notation never changes. */
+    @Volatile var transpose: Int = 0
     /** Extra MIDI velocity on the off-beat note when swung. */
     @Volatile var accent: Int = 20
     /** MIDI velocity of the down-beat note when swung. */
@@ -142,7 +144,7 @@ class PianoPlayer(private val context: Context) {
                 }
                 while (!isPaused && scheduling && nextStart < blockEnd) {
                     val idx = nextIdx
-                    val midi = midiNotes[idx]
+                    val midi = (midiNotes[idx] + transpose).coerceIn(0, 127)
                     val base = bases.minBy { kotlin.math.abs(it - midi) }
                     val ratio = swingRatio // read once so a live change can't split a pair
                     val velocity = noteVelocity(idx, ratio, accent, downbeat)

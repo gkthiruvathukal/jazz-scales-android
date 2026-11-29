@@ -102,6 +102,7 @@ fun JazzScalesApp() {
     var feelId by remember {
         mutableStateOf(prefs.getString("feel", null)?.takeIf { id -> SWING_FEELS.any { it.id == id } } ?: "straight")
     }
+    var octave by remember { mutableIntStateOf(prefs.getInt("octave", 0).coerceIn(-3, 3)) }
     var accent by remember { mutableFloatStateOf(prefs.getInt("accent", 20).coerceIn(0, 60).toFloat()) }
     var downbeat by remember { mutableFloatStateOf(prefs.getInt("downbeat", 100).coerceIn(30, 120).toFloat()) }
     var accidentals by remember { mutableStateOf(Accidentals.fromName(prefs.getString("accidentals", null))) }
@@ -114,14 +115,15 @@ fun JazzScalesApp() {
     // Same notes and pitches; only the displayed spelling of black keys changes.
     val shown = remember(seq, accidentals) { seq?.let { s -> s.copy(notes = s.notes.map { it.spelled(accidentals) }) } }
 
-    LaunchedEffect(key, scale, patternId, bpm, loop, accidentals, lines, feelId, accent, downbeat) {
+    LaunchedEffect(key, scale, patternId, bpm, loop, accidentals, lines, feelId, accent, downbeat, octave) {
         prefs.edit()
             .putString("key", key).putString("scale", scale).putString("pattern", patternId)
             .putFloat("bpm", bpm).putBoolean("loop", loop).putString("accidentals", accidentals.name).putInt("lines", lines)
-            .putString("feel", feelId).putInt("accent", accent.toInt()).putInt("downbeat", downbeat.toInt())
+            .putInt("octave", octave).putString("feel", feelId).putInt("accent", accent.toInt()).putInt("downbeat", downbeat.toInt())
             .apply()
     }
     LaunchedEffect(loop) { player.loop = loop }
+    LaunchedEffect(octave) { player.transpose = octave * 12 }
     val feel = SWING_FEELS.first { it.id == feelId }
     val swung = feel.ratio > 1.0
     LaunchedEffect(feel, accent, downbeat) {
@@ -227,12 +229,21 @@ fun JazzScalesApp() {
             // Everything below has a sensible default, so it lives in tabs rather than a settings screen.
             var tab by rememberSaveable { mutableIntStateOf(0) }
             TabRow(selectedTabIndex = tab) {
-                listOf("Feel", "Notation").forEachIndexed { i, title ->
+                listOf("Sound", "Feel", "Notation").forEachIndexed { i, title ->
                     Tab(selected = tab == i, onClick = { tab = i }, text = { Text(title) })
                 }
             }
             when (tab) {
-                0 -> {
+                0 -> SliderRow("Octave", if (octave > 0) "+$octave" else if (octave < 0) "\u2212${-octave}" else "0") { m ->
+                    Slider(
+                        value = octave.toFloat(),
+                        onValueChange = { octave = it.roundToInt() },
+                        valueRange = -3f..3f,
+                        steps = 5,
+                        modifier = m,
+                    )
+                }
+                1 -> {
                     Dropdown("Feel", feel.label, SWING_FEELS.map { it.label }, Modifier.fillMaxWidth()) { label ->
                         feelId = SWING_FEELS.first { it.label == label }.id
                     }

@@ -57,8 +57,9 @@ app/src/main/assets/
 One screen that fits a phone without scrolling. The chord symbol is the top-bar title. Always visible:
 Key and Scale, an Intervals slider (Steps to Sevenths), the staff, and Tempo with the Loop switch;
 Play/Pause/Resume and Stop float bottom-right. Controls with sensible defaults live in two tabs, not
-a settings screen: **Feel** (swing preset, off-beat accent, down-beat level) and **Notation**
-(Accidentals, Staff lines). A planned **Instrument** tab would hold the picker and octave control.
+a settings screen: **Sound** (octave, and the instrument picker once it exists), **Feel** (swing preset, off-beat
+accent, down-beat level) and **Notation** (Accidentals, Staff lines). Octave is playback-only
+(`PianoPlayer.transpose`); the printed notes never change.
 Each slider is a `SliderRow` with its label and value on the left so it takes one row. Keep new
 controls out of a settings menu: put them in a tab or leave them out.
 

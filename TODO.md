@@ -32,7 +32,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [ ] General MIDI instruments grouped as Keys & Mallets, Guitar, Bass, Horns & Winds
 - [ ] Instrument picker UI
 - [ ] Per-instrument default octave (e.g. basses −2, low horns −1)
-- [ ] Octave control, −3 to +3, playback only
+- [x] Octave control, −3 to +3, playback only (Sound tab)
 - [ ] Piano: all four velocity layers, and the sharp-named samples that failed to download
 - [ ] Keep the APK size reasonable (currently ~20 MB)
 
