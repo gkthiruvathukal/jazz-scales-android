@@ -37,7 +37,12 @@ data class Chart(
     val scale: String,
     val intervals: List<String>,
     val notes: List<Note>,
+    val chord: String,      // chord symbol that matches the scale, e.g. "Dbm7b5"
 )
+
+/** Chord symbol for display: root accidentals and alterations (b5, #11) use ♭ and ♯. */
+fun prettyChord(chord: String): String =
+    chord.replace(Regex("(?<=^[A-G])b"), "♭").replace(Regex("b(?=\\d)"), "♭").replace('#', '♯')
 
 class ScaleData(val keys: List<String>, val scales: List<String>, private val charts: List<Chart>) {
     fun chart(key: String, scale: String): Chart? = charts.firstOrNull { it.key == key && it.scale == scale }
@@ -62,7 +67,7 @@ class ScaleData(val keys: List<String>, val scales: List<String>, private val ch
                         }
                     }
                     val iv = c.getJSONArray("intervals").let { n -> List(n.length()) { n.getString(it) } }
-                    Chart(c.getString("key"), c.getString("scale"), iv, notes)
+                    Chart(c.getString("key"), c.getString("scale"), iv, notes, c.getString("chord"))
                 }
             }
             return ScaleData(keys, scales, charts)
