@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.DropdownMenuItem
@@ -22,7 +21,6 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -45,6 +43,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -126,14 +125,21 @@ fun JazzScalesApp() {
                 Dropdown("Scale", scale, data.scales, Modifier.weight(2.2f)) { scale = it; stop() }
             }
 
-            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                INTERVAL_PATTERNS.forEach { p ->
-                    FilterChip(
-                        selected = p.id == patternId,
-                        onClick = { patternId = p.id; stop() },
-                        label = { Text(p.label) },
-                    )
-                }
+            val patternIndex = INTERVAL_PATTERNS.indexOfFirst { it.id == patternId }.coerceAtLeast(0)
+            Column {
+                Text(
+                    "Intervals: ${INTERVAL_PATTERNS[patternIndex].label}",
+                    style = MaterialTheme.typography.labelLarge,
+                )
+                Slider(
+                    value = patternIndex.toFloat(),
+                    onValueChange = {
+                        val id = INTERVAL_PATTERNS[it.roundToInt()].id
+                        if (id != patternId) { patternId = id; stop() }
+                    },
+                    valueRange = 0f..(INTERVAL_PATTERNS.size - 1).toFloat(),
+                    steps = INTERVAL_PATTERNS.size - 2,
+                )
             }
 
             Card(Modifier.fillMaxWidth()) {
