@@ -1,0 +1,95 @@
+package org.gkt.jazzscales
+
+import android.content.Context
+import org.json.JSONObject
+
+/** One spelled note, mirroring an entry of `scales.json` (exported by the Python/Abjad model). */
+data class Note(
+    val letter: Char,       // 'C'..'B'
+    val accidental: String, // "", "#", "b"
+    val octave: Int,
+    val midi: Int,
+)
+
+data class Chart(
+    val key: String,
+    val scale: String,
+    val intervals: List<String>,
+    val notes: List<Note>,
+)
+
+class ScaleData(val keys: List<String>, val scales: List<String>, private val charts: List<Chart>) {
+    fun chart(key: String, scale: String): Chart? = charts.firstOrNull { it.key == key && it.scale == scale }
+
+    companion object {
+        fun load(context: Context): ScaleData {
+            val text = context.assets.open("scales.json").bufferedReader().use { it.readText() }
+            val root = JSONObject(text)
+            val keys = root.getJSONArray("keys").let { a -> List(a.length()) { a.getString(it) } }
+            val scales = root.getJSONArray("scales").let { a -> List(a.length()) { a.getJSONObject(it).getString("name") } }
+            val charts = root.getJSONArray("charts").let { a ->
+                List(a.length()) { i ->
+                    val c = a.getJSONObject(i)
+                    val notes = c.getJSONArray("notes").let { n ->
+                        List(n.length()) { j ->
+                            val o = n.getJSONObject(j)
+                            Note(o.getString("name")[0], o.getString("accidental"), o.getInt("octave"), o.getInt("midi"))
+                        }
+                    }
+                    val iv = c.getJSONArray("intervals").let { n -> List(n.length()) { n.getString(it) } }
+                    Chart(c.getString("key"), c.getString("scale"), iv, notes)
+                }
+            }
+            return ScaleData(keys, scales, charts)
+        }
+    }
+}
+
+data class IntervalPattern(val id: String, val label: String, val skip: Int)
+
+val INTERVAL_PATTERNS = listOf(
+    IntervalPattern("steps", "Steps", 1),
+    IntervalPattern("seconds", "Seconds", 1),
+    IntervalPattern("thirds", "Thirds", 2),
+    IntervalPattern("fourths", "Fourths", 3),
+    IntervalPattern("fifths", "Fifths", 4),
+    IntervalPattern("sixths", "Sixths", 5),
+    IntervalPattern("sevenths", "Sevenths", 6),
+)
+
+data class Sequence(val notes: List<Note>, val labels: List<String>)
+
+/** Port of `sequence.ts`: a two-measure (16 eighth-note) phrase that loops cleanly. */
+fun sequenceForChart(chart: Chart, patternId: String): Sequence {
+    val pattern = INTERVAL_PATTERNS.firstOrNull { it.id == patternId } ?: INTERVAL_PATTERNS[0]
+
+    // Drop a trailing octave duplicate (C..C5); octatonics have none.
+    val degrees = chart.notes.let {
+        if (it.size > 1 && it.last().midi == it.first().midi + 12) it.dropLast(1) else it
+    }
+    val m = degrees.size
+    fun wrap(d: Int) = ((d % m) + m) % m
+    fun degreeNote(d: Int): Note {
+        val octave = Math.floorDiv(d, m)
+        val base = degrees[wrap(d)]
+        return base.copy(octave = base.octave + octave, midi = base.midi + 12 * octave)
+    }
+
+    val k = pattern.skip
+    val idx: List<Int> = when {
+        pattern.id == "steps" -> (0..8).toList() + (7 downTo 1).toList()
+        pattern.id == "seconds" -> (0..7).flatMap { listOf(it, it - 1) }
+        m >= 5 -> listOf(0, 1, 2, 3, 4, 3, 2, 1).flatMap { listOf(it, it + k) }
+        else -> generateSequence(0) { it + 1 }.flatMap { sequenceOf(it, it + k) }.take(16).toList()
+    }
+
+    val notes = idx.map(::degreeNote)
+    val labels = if (pattern.id == "steps") {
+        idx.mapIndexed { i, d ->
+            if (i == 0) "-" else chart.intervals.getOrElse(minOf(idx[i - 1], d) % m) { "" }
+        }
+    } else {
+        idx.map { (wrap(it) + 1).toString() }
+    }
+    return Sequence(notes, labels)
+}

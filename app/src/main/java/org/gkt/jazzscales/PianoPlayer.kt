@@ -1,0 +1,149 @@
+package org.gkt.jazzscales
+
+import android.content.Context
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.math.max
+import kotlin.math.pow
+
+/**
+ * A small sampler + sequencer. Piano samples (Splendid Grand Piano, mezzo-piano layer) are bundled
+ * as raw 44.1 kHz mono PCM, named `<midi>.pcm`; other pitches are made by resampling the nearest one.
+ * Note timing is driven by the audio sample clock (not by timers), so it stays steady.
+ */
+class PianoPlayer(private val context: Context) {
+    private companion object {
+        const val SAMPLE_RATE = 44100
+        const val BLOCK = 512
+        const val MAX_VOICES = 24
+    }
+
+    private class Voice(val data: ShortArray, val rate: Double, val gain: Float, var delay: Int) {
+        var pos = 0.0
+        val done get() = pos >= data.size - 1
+    }
+
+    @Volatile var bpm: Int = 100
+    @Volatile var loop: Boolean = true
+
+    private var samples: Map<Int, ShortArray>? = null
+    private var thread: Thread? = null
+    @Volatile private var running = false
+
+    val isPlaying get() = running
+
+    private fun loadSamples(): Map<Int, ShortArray> = samples ?: run {
+        val loaded = (context.assets.list("piano") ?: emptyArray()).associate { name ->
+            val bytes = context.assets.open("piano/$name").use { it.readBytes() }
+            val shorts = ShortArray(bytes.size / 2)
+            ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(shorts)
+            name.removeSuffix(".pcm").toInt() to shorts
+        }
+        samples = loaded
+        loaded
+    }
+
+    /** Play [midiNotes] as eighth notes. [onNote] gets the index of each note as it is scheduled. */
+    fun play(midiNotes: List<Int>, onNote: (Int) -> Unit, onFinished: () -> Unit) {
+        stop()
+        running = true
+        thread = Thread({
+            try {
+                render(midiNotes, onNote)
+            } finally {
+                running = false
+                onFinished()
+            }
+        }, "piano-render").also {
+            it.priority = Thread.MAX_PRIORITY
+            it.start()
+        }
+    }
+
+    fun stop() {
+        running = false
+        thread?.join(500)
+        thread = null
+    }
+
+    private fun render(midiNotes: List<Int>, onNote: (Int) -> Unit) {
+        val bank = loadSamples()
+        if (bank.isEmpty() || midiNotes.isEmpty()) return
+        val bases = bank.keys.sorted()
+
+        val minBuf = AudioTrack.getMinBufferSize(SAMPLE_RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+        val track = AudioTrack.Builder()
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                    .build()
+            )
+            .setAudioFormat(
+                AudioFormat.Builder()
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setSampleRate(SAMPLE_RATE)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build()
+            )
+            .setBufferSizeInBytes(max(minBuf, BLOCK * 2 * 2))
+            .setTransferMode(AudioTrack.MODE_STREAM)
+            .setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+            .build()
+
+        val voices = ArrayList<Voice>()
+        val mix = FloatArray(BLOCK)
+        val out = ShortArray(BLOCK)
+        var frame = 0L
+        var nextStart = 0L
+        var nextIdx = 0
+        var scheduling = true
+
+        track.play()
+        try {
+            while (running) {
+                val blockEnd = frame + BLOCK
+                while (scheduling && nextStart < blockEnd) {
+                    val midi = midiNotes[nextIdx]
+                    val base = bases.minBy { kotlin.math.abs(it - midi) }
+                    if (voices.size >= MAX_VOICES) voices.removeAt(0)
+                    voices += Voice(bank.getValue(base), 2.0.pow((midi - base) / 12.0), 0.7f, (nextStart - frame).toInt())
+                    onNote(nextIdx)
+                    nextIdx++
+                    if (nextIdx == midiNotes.size) {
+                        if (loop) nextIdx = 0 else scheduling = false
+                    }
+                    nextStart += (60.0 / bpm / 2.0 * SAMPLE_RATE).toLong() // one eighth note
+                }
+
+                mix.fill(0f)
+                val it = voices.iterator()
+                while (it.hasNext()) {
+                    val v = it.next()
+                    for (i in v.delay until BLOCK) {
+                        val p = v.pos.toInt()
+                        if (p >= v.data.size - 1) break
+                        val f = (v.pos - p).toFloat()
+                        mix[i] += (v.data[p] * (1 - f) + v.data[p + 1] * f) * v.gain / 32768f
+                        v.pos += v.rate
+                    }
+                    v.delay = 0
+                    if (v.done) it.remove()
+                }
+                for (i in 0 until BLOCK) {
+                    out[i] = (mix[i].coerceIn(-1f, 1f) * 32767f).toInt().toShort()
+                }
+                track.write(out, 0, BLOCK)
+                frame = blockEnd
+
+                if (!scheduling && voices.isEmpty()) break
+            }
+        } finally {
+            track.stop()
+            track.release()
+        }
+    }
+}

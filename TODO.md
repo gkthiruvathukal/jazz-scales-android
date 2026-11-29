@@ -1,0 +1,60 @@
+# TODO — remaining work to rebuild the web app on Android
+
+Reference behavior: `../jazz-patterns/projects/web` (README feature list, `src/`).
+Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order.
+
+## 1. Transport and feel
+- [ ] Pause / resume in place (Stop currently resets)
+- [ ] Loop toggle in the UI (player already supports `loop`)
+- [ ] Swing presets: Straight 1:1, 5-based 3:2, Triplet 2:1, Dotted 3:1, 7-based 4:3, 9-based 5:4
+- [ ] Off-beat accent and down-beat level (active for swung feels)
+- [ ] Note highlight stays in sync through pause/resume and loop
+- [ ] Audible-time highlight sync (events currently fire about one buffer early)
+
+## 2. Notation
+- [ ] Key signatures, with accidentals shown only where needed
+- [ ] Accidentals preference: auto / sharps / flats (data has `sharp_*` and `flat_*` spellings)
+- [ ] Short scales padded with rests, matching the print book
+- [ ] Sloped beams; accidental collision handling
+- [ ] Larger staff on phones; check wide and tablet layouts
+- [ ] Step/degree labels: verify against the web app for every pattern
+
+## 3. Settings and app chrome
+- [ ] Persist last key, scale, pattern, tempo and settings (DataStore)
+- [ ] In-app dark / light / system theme toggle
+- [ ] Version shown in the app, with a link to releases
+- [ ] About screen: project description, free-for-all statement, links, QR codes (GitHub Sponsors, Loyola CS giving)
+- [ ] Status-bar icon contrast under edge-to-edge
+
+## 4. Instruments (largest item)
+- [ ] Decide the audio engine: more bundled samples vs SF2 soundfont + synth (TinySoundFont via NDK)
+- [ ] General MIDI instruments grouped as Keys & Mallets, Guitar, Bass, Horns & Winds
+- [ ] Instrument picker UI
+- [ ] Per-instrument default octave (e.g. basses −2, low horns −1)
+- [ ] Octave control, −3 to +3, playback only
+- [ ] Piano: all four velocity layers, and the sharp-named samples that failed to download
+- [ ] Keep the APK size reasonable (currently ~20 MB)
+
+## 5. Interval patterns
+- [ ] Verify Seconds … Sevenths sequences note-for-note against the web app
+- [ ] Unit tests: Kotlin `sequenceForChart` vs output from `sequence.ts` for all 26 scales × 14 keys × 7 patterns
+
+## 6. Platform quality
+- [ ] Adaptive launcher icon (currently a placeholder)
+- [ ] Accessibility: content descriptions or a text alternative for the staff; TalkBack pass
+- [ ] Tablet and landscape layouts
+- [ ] Audio focus handling; optional background playback with a media notification
+- [ ] Test on a physical Pixel 8 (so far only the emulator), including audio latency
+
+## 7. Release
+- [ ] Release signing key, R8-minified release build
+- [ ] Play Store listing: icon, screenshots, privacy statement (the app has no accounts and no network)
+- [ ] CI build (GitHub Actions), mirroring the web deploy workflow
+
+## Not needed
+- Offline sound manager and PWA install flow: sounds are bundled in the APK.
+  Revisit only if instrument samples grow too large to bundle.
+
+## Later
+- [ ] iOS: share the Kotlin music logic (Kotlin Multiplatform / Compose Multiplatform) or build a SwiftUI front end
+- [ ] Other jazz-patterns subprojects, such as the blues studies

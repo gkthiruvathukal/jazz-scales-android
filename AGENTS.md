@@ -1,0 +1,94 @@
+# AGENTS.md — Jazz Scales (Android)
+
+Native Android rebuild of the web app in `../jazz-patterns/projects/web` (TypeScript + Vite PWA).
+Goal: a good Material 3 Android app that follows platform guidelines, not a WebView wrapper.
+iOS may follow later; keep music logic in plain Kotlin so it can be shared.
+
+## Stack
+
+- Kotlin 2.2, Jetpack Compose (BOM 2025.06.01), Material 3 with dynamic color.
+- AGP 8.11.1, **Gradle 8.14.3 via the wrapper** (`./gradlew`). Do not use Homebrew's `gradle` (9.x) to build:
+  AGP 8.x is incompatible with Gradle ≥ 9.6.
+- `minSdk 26`, `compileSdk/targetSdk 35`. Package `org.gkt.jazzscales`.
+- No NDK, no third-party audio or notation libraries.
+
+## Environment (macOS, Apple Silicon)
+
+Installed with Homebrew: `openjdk@17`, `gradle` (only used to generate the wrapper), `ffmpeg`,
+cask `android-commandlinetools`. SDK root: `/opt/homebrew/share/android-commandlinetools`
+(also in `local.properties`, which is git-ignored). Installed SDK packages: platform-tools,
+`platforms;android-35`, `build-tools;35.0.0`, `emulator`, `system-images;android-35;google_apis;arm64-v8a`.
+
+```bash
+export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home
+export ANDROID_HOME=/opt/homebrew/share/android-commandlinetools
+export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
+```
+
+## Build, run, sideload
+
+```bash
+./gradlew assembleDebug                      # -> app/build/outputs/apk/debug/app-debug.apk (~20 MB)
+emulator -avd pixel8 &                       # Pixel 8 AVD, Android 15
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am start -n org.gkt.jazzscales/.MainActivity
+adb exec-out screencap -p > shot.png         # screenshot for visual checks
+```
+
+Physical phone: enable Developer options → USB debugging, connect, then the same `adb install -r`.
+
+## Layout
+
+```
+app/src/main/java/org/gkt/jazzscales/
+  Scales.kt        data model, scales.json loader, sequenceForChart() — port of web sequence.ts
+  PianoPlayer.kt   sampler + sequencer on AudioTrack (see below)
+  Staff.kt         Compose Canvas notation renderer (see below)
+  MainActivity.kt  Material 3 UI: key/scale dropdowns, interval chips, staff card, tempo, Play/Stop
+app/src/main/assets/
+  scales.json      copied verbatim from ../jazz-patterns/projects/web/src/data/scales.json
+  Bravura.otf      SMuFL music font (SIL OFL)
+  piano/<midi>.pcm raw 44.1 kHz mono s16le piano samples, MIDI 48–96 (28 files)
+```
+
+## Key design decisions
+
+- **Data**: `scales.json` is the single source of truth, exported by the Python/Abjad model. Re-copy it
+  when the web app's data changes; don't hand-edit. Notes carry spelling (`name`/`accidental`) plus
+  `flat_*`/`sharp_*` alternates (not yet used here).
+- **Sequence logic** (`sequenceForChart`) must stay behaviorally identical to `sequence.ts`: every
+  pattern is a 16-eighth, two-measure phrase that loops cleanly. When changing either, compare against
+  the other.
+- **Notation** (`Staff.kt`): no library. Draws lines/beams with Canvas and glyphs (clef, noteheads,
+  accidentals, time sig) from Bravura via SMuFL code points. All geometry is in staff-space units, so it
+  scales with width. Beams are flat, groups of four; stem direction from the group's mean pitch.
+  Staff step numbering: C4 = 28, bottom line E4 = 30.
+- **Audio** (`PianoPlayer.kt`): Splendid Grand Piano (same source as the web app's smplr
+  `SplendidGrandPiano`), mezzo-piano layer, trimmed to 4 s with a 1 s fade. Other pitches are made by
+  linear-interpolated resampling of the nearest sample. Note timing comes from the audio sample clock
+  (render thread, 512-frame blocks), not timers, so tempo stays steady. `onNote` fires as each note is
+  scheduled (≈ one buffer ahead of audible), which drives the highlight.
+- Samples were fetched from
+  `https://smpldsnds.github.io/sfzinstruments-splendid-grand-piano/samples/Mp <Note>.ogg` and converted
+  with ffmpeg (`-t 4 -af afade=t=out:st=3:d=1 -ac 1 -ar 44100 -f s16le`). Sharp-named files
+  (e.g. `Mp G#2`) returned errors, so those pitches are resampled from neighbours.
+
+## Status
+
+Working MVP, verified in the Pixel 8 emulator: renders notation, plays and loops the piano, moves the
+highlight. Audio quality has not been listened to by the author yet; not yet run on a physical device.
+
+Known gaps in the MVP: straight eighths only; no key signature (accidentals written on every note);
+no pause/resume; placeholder launcher icon; status-bar clock contrast; staff is small on phones.
+
+## Remaining work to match the web app
+
+See the roadmap in the project conversation/README; in short: transport (pause/resume), swing feel and
+accents, instruments, octave shift, accidental preference, key signatures, offline sound management
+(unneeded if samples stay bundled), dark/light toggle, About screen, icon, tablet layout, release
+signing. Reference behavior lives in `../jazz-patterns/projects/web/README.md` and `src/`.
+
+## License
+
+MIT (see `LICENSE`). Bundled third-party assets (Bravura font under SIL OFL 1.1, public-domain piano
+samples) are listed in `NOTICE.md`; keep `Bravura-OFL.txt` next to `Bravura.otf`.
