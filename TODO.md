@@ -15,7 +15,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [ ] Key signatures, with accidentals shown only where needed
 - [ ] Accidentals preference: auto / sharps / flats (data has `sharp_*` and `flat_*` spellings)
 - [ ] Short scales padded with rests, matching the print book
-- [ ] Sloped beams; accidental collision handling
+- [ ] Accidental collision handling (beams dropped on purpose: eighths use individual stems and flags)
 - [ ] Larger staff on phones; check wide and tablet layouts
 - [ ] Step/degree labels: verify against the web app for every pattern
 

@@ -61,7 +61,7 @@ app/src/main/assets/
   the other.
 - **Notation** (`Staff.kt`): no library. Draws lines/beams with Canvas and glyphs (clef, noteheads,
   accidentals, time sig) from Bravura via SMuFL code points. All geometry is in staff-space units, so it
-  scales with width. Beams are flat, groups of four; stem direction from the group's mean pitch.
+  scales with width. Eighths are deliberately unbeamed: each note has its own stem and SMuFL flag, stem up below the middle line (B4 = step 34) and down on or above it, 3.5 spaces long (extended to reach the middle line). The canvas is cropped to the drawn extent (`staffExtent`), so keep it in sync with the drawing code.
   Staff step numbering: C4 = 28, bottom line E4 = 30.
 - **Audio** (`PianoPlayer.kt`): Splendid Grand Piano (same source as the web app's smplr
   `SplendidGrandPiano`), mezzo-piano layer, trimmed to 4 s with a 1 s fade. Other pitches are made by

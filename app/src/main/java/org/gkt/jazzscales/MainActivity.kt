@@ -143,7 +143,7 @@ fun JazzScalesApp() {
             }
 
             Card(Modifier.fillMaxWidth()) {
-                Column(Modifier.padding(12.dp)) {
+                Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
                     if (seq != null) Staff(seq, playingIndex)
                     else Text("No chart for $key $scale")
                 }

@@ -14,6 +14,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +24,8 @@ private const val G_CLEF = ""
 private const val NOTEHEAD_BLACK = ""
 private const val ACC_FLAT = ""
 private const val ACC_SHARP = ""
+private const val FLAG_8TH_UP = "\uE240"
+private const val FLAG_8TH_DOWN = "\uE241"
 private const val TIME_4 = ""
 
 private const val LETTERS = "CDEFGAB"
@@ -30,9 +33,22 @@ private const val LETTERS = "CDEFGAB"
 /** Diatonic step number: C4 = 28, so the bottom treble line (E4) is 30. */
 private fun dia(n: Note) = n.octave * 7 + LETTERS.indexOf(n.letter)
 
+/** Stems point up for notes below the middle line (B4 = step 34), down for notes on or above it. */
+private fun stemUp(d: Int) = d < 34
+
 /**
- * Draws a treble-clef staff with 16 eighth notes in two 4/4 measures, beamed in groups of four,
- * with a label under each note. All geometry is in units of one staff space (`s`), so it scales
+ * Stem end in staff spaces from the canvas top. Standard length is 3.5 spaces; stems of notes
+ * far from the staff are extended so they reach the middle line.
+ */
+private fun stemEndY(d: Int): Float {
+    val y = 11f - (d - 30) / 2f
+    val mid = 9f
+    return if (stemUp(d)) minOf(y - 3.5f, mid) else maxOf(y + 3.5f, mid)
+}
+
+/**
+ * Draws a treble-clef staff with 16 unbeamed eighth notes (each with its own stem and flag) in two
+ * 4/4 measures, with a label under each note. All geometry is in units of one staff space (`s`), so it scales
  * to any width. [playingIndex] highlights the note currently sounding (-1 for none).
  */
 @Composable
@@ -43,8 +59,13 @@ fun Staff(seq: Sequence, playingIndex: Int, modifier: Modifier = Modifier) {
     val accent = MaterialTheme.colorScheme.primary
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
 
-    Canvas(modifier.fillMaxWidth().aspectRatio(44f / 18f)) {
-        val s = size.width / 44f
+    // Crop the canvas to what is actually drawn (in staff spaces), so there is no dead space.
+    val ext = remember(seq) { staffExtent(seq) }
+    val heightSpaces = ext.labelY + 0.6f - ext.top
+
+    Canvas(modifier.fillMaxWidth().aspectRatio(44f / heightSpaces)) {
+      val s = size.width / 44f
+      withTransform({ translate(top = -ext.top * s) }) {
         val staffTop = 7 * s
         val yBottom = 11 * s
         fun yOf(d: Int) = yBottom - (d - 30) * s / 2f
@@ -63,19 +84,19 @@ fun Staff(seq: Sequence, playingIndex: Int, modifier: Modifier = Modifier) {
             val y = staffTop + i * s
             drawLine(ink, Offset(0f, y), Offset(size.width, y), lineW)
         }
-        glyph(G_CLEF, 0.5f * s, yOf(32), ink)
-        glyph(TIME_4, 4.2f * s, yOf(34), ink)
-        glyph(TIME_4, 4.2f * s, yOf(30), ink)
+        glyph(G_CLEF, 0.4f * s, yOf(32), ink)
+        glyph(TIME_4, 3.5f * s, yOf(36), ink)
+        glyph(TIME_4, 3.5f * s, yOf(32), ink)
 
-        // Measures.
-        val left = 7f * s
+        // Measures. The first one starts right after the time signature, with no barline.
+        val left = 5.4f * s
         val measureW = (size.width - left - 0.3f * s) / 2f
         val headW = 1.18f * s
         val stemW = 0.12f * s
-        val stemLen = 3.3f * s
-        val slotW = (measureW - 2.2f * s) / 8f
+        val padStart = 1.4f * s   // room for an accidental before the first note
+        val padEnd = 1.7f * s   // an up-flag on the last note extends right of the notehead
+        val slotW = (measureW - padStart - padEnd - headW) / 7f
 
-        drawBar(ink, left, staffTop, 4 * s, lineW)
         drawBar(ink, left + measureW, staffTop, 4 * s, lineW)
         drawBar(ink, size.width - 0.3f * s, staffTop, 4 * s, lineW * 2)
 
@@ -83,26 +104,7 @@ fun Staff(seq: Sequence, playingIndex: Int, modifier: Modifier = Modifier) {
         val headX = FloatArray(n) { i ->
             val measure = i / 8
             val slot = i % 8
-            left + measure * measureW + 1.7f * s + slot * slotW
-        }
-
-        // Beam groups of four eighths.
-        for (g in 0 until (n + 3) / 4) {
-            val range = (g * 4) until minOf(n, g * 4 + 4)
-            val avg = range.map { dia(seq.notes[it]) }.average()
-            val up = avg < 34
-            val stemX = { i: Int -> if (up) headX[i] + headW - stemW / 2 else headX[i] + stemW / 2 }
-            val beamY = if (up) range.minOf { yOf(dia(seq.notes[it])) } - stemLen
-            else range.maxOf { yOf(dia(seq.notes[it])) } + stemLen
-            for (i in range) {
-                val color = if (i == playingIndex) accent else ink
-                drawLine(color, Offset(stemX(i), yOf(dia(seq.notes[i]))), Offset(stemX(i), beamY), stemW)
-            }
-            val beamH = 0.5f * s
-            val x0 = stemX(range.first) - stemW / 2
-            val x1 = stemX(range.last) + stemW / 2
-            val top = if (up) beamY else beamY - beamH
-            drawRect(ink, Offset(x0, top), Size(x1 - x0, beamH))
+            left + measure * measureW + padStart + slot * slotW
         }
 
         for (i in 0 until n) {
@@ -121,12 +123,40 @@ fun Staff(seq: Sequence, playingIndex: Int, modifier: Modifier = Modifier) {
             }
             glyph(NOTEHEAD_BLACK, headX[i], y, color)
 
+            // Each eighth gets its own stem and flag: up below the middle line, down on or above it.
+            val up = stemUp(d)
+            val stemX = if (up) headX[i] + headW - stemW / 2 else headX[i] + stemW / 2
+            val stemEnd = stemEndY(d) * s
+            drawLine(color, Offset(stemX, y), Offset(stemX, stemEnd), stemW)
+            glyph(if (up) FLAG_8TH_UP else FLAG_8TH_DOWN, stemX - stemW / 2, stemEnd, color)
+
             labelPaint.color = (if (i == playingIndex) accent else labelColor).toArgb()
             drawIntoCanvas {
-                it.nativeCanvas.drawText(seq.labels.getOrElse(i) { "" }, headX[i] + headW / 2, 16.5f * s, labelPaint)
+                it.nativeCanvas.drawText(seq.labels.getOrElse(i) { "" }, headX[i] + headW / 2, ext.labelY * s, labelPaint)
             }
         }
+      }
     }
+}
+
+private class StaffExtent(val top: Float, val labelY: Float)
+
+/**
+ * Vertical extent of the drawing in staff spaces from the canvas top (staff top line = 7,
+ * bottom line = 11): clef, noteheads, ledger lines, stems and flags, plus the label row.
+ */
+private fun staffExtent(seq: Sequence): StaffExtent {
+    fun yOf(d: Int) = 11f - (d - 30) / 2f
+    var top = 5f      // clef
+    var bottom = 12f  // clef
+    for (note in seq.notes) {
+        val d = dia(note)
+        val y = yOf(d)
+        val end = stemEndY(d)
+        top = minOf(top, minOf(y - 0.8f, end))
+        bottom = maxOf(bottom, maxOf(y + 0.8f, end + 0.3f))
+    }
+    return StaffExtent(top - 0.4f, bottom + 1.8f)
 }
 
 private fun DrawScope.drawBar(color: Color, x: Float, top: Float, h: Float, w: Float) =
