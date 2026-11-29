@@ -59,6 +59,7 @@ app/src/main/assets/
 - **Sequence logic** (`sequenceForChart`) must stay behaviorally identical to `sequence.ts`: every
   pattern is a 16-eighth, two-measure phrase that loops cleanly. When changing either, compare against
   the other.
+- **Accidentals**: every sharp/flat is written on its note and there is no key signature, matching the web app and print book. The Auto/Sharps/Flats preference swaps the displayed spelling only (`Note.spelled`); the data's alternates exist only for the ten black keys, so the octave never changes and playback uses `midi`.
 - **Notation** (`Staff.kt`): no library. Draws lines/beams with Canvas and glyphs (clef, noteheads,
   accidentals, time sig) from Bravura via SMuFL code points. All geometry is in staff-space units, so it
   scales with width. Eighths are deliberately unbeamed: each note has its own stem and SMuFL flag, stem up below the middle line (B4 = step 34) and down on or above it, 3.5 spaces long (extended to reach the middle line). The canvas is cropped to the drawn extent (`staffExtent`), so keep it in sync with the drawing code.

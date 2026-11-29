@@ -12,9 +12,9 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [ ] Audible-time highlight sync (events currently fire about one buffer early)
 
 ## 2. Notation
-- [ ] Key signatures, with accidentals shown only where needed
-- [ ] Accidentals preference: auto / sharps / flats (data has `sharp_*` and `flat_*` spellings)
-- [ ] Short scales padded with rests, matching the print book
+- [x] ~~Key signatures~~ Decided against: the web app and print book write an accidental on every sharp/flat note, and most of the 26 scales are not diatonic
+- [x] Accidentals preference: auto / sharps / flats (saved with the other settings)
+- [x] ~~Short scales padded with rests~~ Not needed: every pattern yields exactly 16 notes, so the web app's rest padding never triggers
 - [ ] Accidental collision handling (beams dropped on purpose: eighths use individual stems and flags)
 - [ ] Larger staff on phones; check wide and tablet layouts
 - [ ] Step/degree labels: verify against the web app for every pattern

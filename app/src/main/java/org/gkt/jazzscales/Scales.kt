@@ -9,7 +9,28 @@ data class Note(
     val accidental: String, // "", "#", "b"
     val octave: Int,
     val midi: Int,
+    // Enharmonic alternates. Only black keys differ (no B#/Cb or double accidentals in the data),
+    // so the octave is the same in every spelling.
+    val sharpLetter: Char = letter,
+    val sharpAccidental: String = accidental,
+    val flatLetter: Char = letter,
+    val flatAccidental: String = accidental,
 )
+
+/** Which spelling to show for black-key notes. Playback is unaffected. */
+enum class Accidentals(val label: String) {
+    Auto("Auto"), Sharps("Sharps"), Flats("Flats");
+
+    companion object {
+        fun fromName(name: String?) = entries.firstOrNull { it.name == name } ?: Auto
+    }
+}
+
+fun Note.spelled(prefer: Accidentals): Note = when (prefer) {
+    Accidentals.Auto -> this
+    Accidentals.Sharps -> copy(letter = sharpLetter, accidental = sharpAccidental)
+    Accidentals.Flats -> copy(letter = flatLetter, accidental = flatAccidental)
+}
 
 data class Chart(
     val key: String,
@@ -33,7 +54,11 @@ class ScaleData(val keys: List<String>, val scales: List<String>, private val ch
                     val notes = c.getJSONArray("notes").let { n ->
                         List(n.length()) { j ->
                             val o = n.getJSONObject(j)
-                            Note(o.getString("name")[0], o.getString("accidental"), o.getInt("octave"), o.getInt("midi"))
+                            Note(
+                                o.getString("name")[0], o.getString("accidental"), o.getInt("octave"), o.getInt("midi"),
+                                o.getString("sharp_name")[0], o.getString("sharp_accidental"),
+                                o.getString("flat_name")[0], o.getString("flat_accidental"),
+                            )
                         }
                     }
                     val iv = c.getJSONArray("intervals").let { n -> List(n.length()) { n.getString(it) } }
