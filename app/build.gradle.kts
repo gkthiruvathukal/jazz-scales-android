@@ -4,6 +4,22 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// The git tag is the single source of truth for the version. The release workflow passes the tag
+// (minus its "v") as APP_VERSION; local builds use `git describe`, giving e.g. 0.1.0-3-gabc1234
+// between tags, or 0.0.0-dev when there are no tags. versionCode is major*10000 + minor*100 +
+// patch from the leading x.y.z (so keep minor and patch under 100), which rises with every release.
+fun gitDescribe(): String? = runCatching {
+    val p = ProcessBuilder("git", "describe", "--tags", "--match", "v[0-9]*", "--dirty")
+        .directory(rootDir).redirectErrorStream(false).start()
+    val out = p.inputStream.bufferedReader().readText().trim()
+    if (p.waitFor() == 0 && out.isNotEmpty()) out else null
+}.getOrNull()
+
+val appVersionName: String = (System.getenv("APP_VERSION") ?: gitDescribe())?.removePrefix("v") ?: "0.0.0-dev"
+val appVersionCode: Int = Regex("""^(\d+)\.(\d+)\.(\d+)""").find(appVersionName)
+    ?.destructured?.let { (major, minor, patch) -> major.toInt() * 10000 + minor.toInt() * 100 + patch.toInt() }
+    ?.coerceAtLeast(1) ?: 1
+
 android {
     namespace = "org.gkt.jazzscales"
     compileSdk = 35
@@ -12,11 +28,27 @@ android {
         applicationId = "org.gkt.jazzscales"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = appVersionCode
+        versionName = appVersionName
+    }
+    // Release signing comes from the environment (set by the release workflow from repository
+    // secrets). Without it the release build is simply unsigned, so local builds still work.
+    val keystorePath = System.getenv("JAZZ_KEYSTORE_FILE")
+    signingConfigs {
+        if (keystorePath != null) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = System.getenv("JAZZ_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("JAZZ_KEY_ALIAS")
+                keyPassword = System.getenv("JAZZ_KEY_PASSWORD")
+            }
+        }
     }
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            if (keystorePath != null) signingConfig = signingConfigs.getByName("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

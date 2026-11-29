@@ -102,6 +102,27 @@ controls out of a settings menu: put them in a tab or leave them out.
   with ffmpeg (`-t 4 -af afade=t=out:st=3:d=1 -ac 1 -ar 44100 -f s16le`). Sharp-named files
   (e.g. `Mp G#2`) returned errors, so those pitches are resampled from neighbours.
 
+## Releasing
+
+`.github/workflows/release.yml` runs when a tag `vX.Y.Z` is pushed. It takes the app version from the
+tag, runs the unit tests, builds a signed release APK, verifies
+the signature with `apksigner`, and publishes a GitHub **pre-release** with two files:
+`jazz-scales-vX.Y.Z.apk` and `jazz-scales-vX.Y.Z.apk.sha256`.
+
+The tag is the single source of truth for the version: there is no `versionName` to edit.
+`build.gradle.kts` derives `versionName` from the tag (the workflow passes it as `APP_VERSION`; local
+builds use `git describe`, e.g. `0.1.0-3-gabc1234`, or `0.0.0-dev` with no tags) and `versionCode`
+as major*10000 + minor*100 + patch, so keep minor and patch under 100. Tags must look like `v0.1.0`
+or `v0.1.0-label`.
+
+To cut a release: commit and push to main, then `git tag v0.1.0 && git push origin v0.1.0`.
+
+Signing uses four repository secrets: `ANDROID_KEYSTORE_BASE64` (the keystore, base64),
+`ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Gradle reads them as the
+env vars `JAZZ_KEYSTORE_FILE`, `JAZZ_KEYSTORE_PASSWORD`, `JAZZ_KEY_ALIAS`, `JAZZ_KEY_PASSWORD`; with
+none set, `assembleRelease` produces an unsigned APK. Keep the keystore backed up outside the repo:
+if it is lost, installed copies can't be updated (users would have to uninstall first).
+
 ## Status
 
 Working MVP, verified in the Pixel 8 emulator: renders notation, plays and loops the piano, moves the
