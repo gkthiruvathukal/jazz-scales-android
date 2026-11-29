@@ -37,6 +37,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -62,7 +63,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { JazzScalesTheme { JazzScalesApp() } }
+        setContent { JazzScalesTheme { IntroGate { JazzScalesApp() } } }
     }
 }
 
@@ -144,9 +145,13 @@ fun JazzScalesApp() {
         playingIndex = -1
     }
 
+    var showAbout by remember { mutableStateOf(false) }
+    if (showAbout) AboutDialog { showAbout = false }
+
     Scaffold(
         topBar = {
             CenterAlignedTopAppBar(
+                actions = { TextButton(onClick = { showAbout = true }) { Text("About") } },
                 title = {
                     // The chord that matches the scale; the app name isn't needed on screen.
                     Text(chart?.let { prettyChord(it.chord) } ?: "Jazz Scales", style = MaterialTheme.typography.headlineMedium)
