@@ -23,8 +23,8 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 ## 3. Settings and app chrome
 - [x] Persist last key, scale, pattern, tempo and loop (SharedPreferences; move to DataStore if settings grow)
 - [ ] In-app dark / light / system theme toggle
-- [ ] Version shown in the app, with a link to releases
-- [ ] About screen: project description, free-for-all statement, links, QR codes (GitHub Sponsors, Loyola CS giving)
+- [x] Version shown in the app (About dialog); link to releases still to add
+- [x] About dialog with copyright and credits; still to add: project description, free-for-all statement, links, QR codes (GitHub Sponsors, Loyola CS giving)
 - [ ] Status-bar icon contrast under edge-to-edge
 
 ## 4. Instruments (largest item)
@@ -48,7 +48,9 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [ ] Test on a physical Pixel 8 (so far only the emulator), including audio latency
 
 ## 7. Release
-- [ ] Release signing key, R8-minified release build
+- [x] Tag-triggered release workflow with a signed APK and tag-derived versions (needs the signing secrets set)
+- [ ] Generate the signing keystore, set the repository secrets, and cut v0.1.0
+- [ ] R8-minified release build
 - [ ] Play Store listing: icon, screenshots, privacy statement (the app has no accounts and no network)
 - [ ] CI build (GitHub Actions), mirroring the web deploy workflow
 

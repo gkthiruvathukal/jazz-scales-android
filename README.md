@@ -14,8 +14,10 @@ WebView wrapper, so it follows Android conventions and works without a network c
 
 The app is free for anyone to use. It has no accounts, no ads, no analytics and no network access.
 
-> **Status: early MVP.** Notation, piano playback, looping and the note highlight work in the
-> emulator. Many features of the web app are still to come; see [TODO.md](TODO.md).
+> **Status: developer preview.** This is an early, unfinished version for testing. You use it at
+> your own risk, and there is no guarantee of future support. The app asks you to acknowledge this
+> the first time you open it. It works in the emulator; testing on a physical phone is still
+> to come. See [TODO.md](TODO.md) for what is missing.
 
 ## What it does today
 
@@ -32,14 +34,36 @@ The app is free for anyone to use. It has no accounts, no ads, no analytics and 
 - **Interval patterns**: Steps, Seconds, Thirds through Sevenths, as looping two-measure phrases
   built from the scale's own tones.
 - **Note highlight** that follows playback, plus an adjustable tempo.
+- **Developer-preview splash and acknowledgment**: a splash screen, then a first-launch screen where
+  you accept the use-at-your-own-risk, no-guaranteed-support terms (asked once). An About dialog
+  shows the version, the copyright and the credits.
 - **Your settings are remembered** between launches.
 - **Material 3 with dynamic color**, following the system light or dark theme.
 
-## Coming next
+## Install a preview build
 
-A theme toggle, an About screen, tests that compare
-the interval patterns with the web app, and a signed release build. The full list is in
-[TODO.md](TODO.md).
+Preview builds are published as GitHub pre-releases on the
+[Releases page](https://github.com/gkthiruvathukal/jazz-scales-android/releases). Each release has
+two files, for example `jazz-scales-v0.1.0.apk` and `jazz-scales-v0.1.0.apk.sha256`.
+
+You need an Android 8.0 (API 26) or newer phone. You do **not** need a computer, USB debugging or
+developer mode:
+
+1. On the phone, open the Releases page and download the `.apk`.
+2. Open the downloaded file. When Android says it can't install apps from this source, choose
+   **Settings** and turn on **Allow from this source** for the browser or Files app you used.
+3. Go back and choose **Install**. Play Protect may warn about an unrecognised app, which is expected
+   for a build outside the Play Store; choose **Install anyway**.
+4. The first launch shows a splash screen and the developer-preview terms. Tick the box and choose
+   **Continue** to use the app, or **Quit** to leave. The **About** button at the top shows the
+   version, the copyright and the credits.
+
+To check the download, compare `sha256sum jazz-scales-v0.1.0.apk` with the `.sha256` file. A new
+release installs over the previous one. If an update is refused with a signature error, uninstall
+the app first (this happens only if the signing key changed).
+
+You can also install from a computer with `adb install -r jazz-scales-v0.1.0.apk`, or build it
+yourself as described below.
 
 ## Build and run
 
@@ -56,6 +80,35 @@ The emulator and macOS setup notes are in [AGENTS.md](AGENTS.md). Every push and
 built, linted and tested by [GitHub Actions](.github/workflows/build.yml), and the debug APK is
 attached to each run as an artifact.
 
+## Releasing
+
+Releases are built by [a second workflow](.github/workflows/release.yml) that runs **only when a
+version tag is pushed**. Pushes to `main` and pull requests run just the build and tests above.
+
+```bash
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+The workflow runs the unit tests, builds a signed release APK, checks the signature, and publishes a
+GitHub **pre-release** containing `jazz-scales-v0.1.0.apk` and its `.sha256` checksum.
+
+**The tag is the only place the version lives.** There is no version number to edit in the source:
+
+- `versionName` is the tag without its `v` (`v0.1.0` gives `0.1.0`). Tags must look like `v0.1.0` or
+  `v0.1.0-label`; anything else fails the workflow.
+- `versionCode`, which Android uses to decide whether an APK is newer, is computed as
+  major*10000 + minor*100 + patch (`v0.1.0` gives 100, `v0.1.1` gives 101, `v1.0.0` gives 10000), so
+  keep minor and patch below 100.
+- Local builds use `git describe`, so a debug build shows something like `0.1.0-3-gabc1234` between
+  tags, and `0.0.0-dev` before the first tag.
+
+**Signing.** The release APK is signed with a key stored as four repository secrets:
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
+`ANDROID_KEY_PASSWORD`. Keep a backup of the keystore outside the repository: without it, installed
+copies can't be updated. Without the secrets, `./gradlew assembleRelease` produces an unsigned APK, so
+local builds still work. Details for contributors are in [AGENTS.md](AGENTS.md).
+
 ## How it is put together
 
 | File | Role |
@@ -66,6 +119,7 @@ attached to each run as an artifact.
 | `Swing.kt` | Swing timing and velocity (plain Kotlin, unit-tested) |
 | `Staff.kt` | Notation renderer on a Compose Canvas |
 | `MainActivity.kt` | Material 3 UI |
+| `Intro.kt` | Splash, developer-preview acknowledgment gate, About dialog |
 
 `scales.json` is exported by the Python model in jazz-patterns and copied here unchanged. Music
 logic is kept in plain Kotlin so it can be shared if an iOS version follows.
@@ -87,7 +141,7 @@ colleagues thanked in the
 
 ## License
 
-The code is released under the [MIT License](LICENSE). Bundled third-party assets are listed in
-[NOTICE.md](NOTICE.md): the Bravura font (SIL Open Font License 1.1), the Splendid Grand Piano
-samples (public domain), and the other instruments' samples, from the FluidR3_GM soundfont
-(Creative Commons Attribution 3.0).
+Copyright © 2026 George K. Thiruvathukal. The code is released under the [MIT License](LICENSE).
+Bundled third-party assets are listed in [NOTICE.md](NOTICE.md): the Bravura font (SIL Open Font
+License 1.1), the Splendid Grand Piano samples (public domain), and the other instruments' samples,
+from the FluidR3_GM soundfont (Creative Commons Attribution 3.0).
