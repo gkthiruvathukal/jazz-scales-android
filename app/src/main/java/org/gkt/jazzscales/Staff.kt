@@ -47,25 +47,36 @@ private fun stemEndY(d: Int): Float {
 }
 
 /**
- * Draws a treble-clef staff with 16 unbeamed eighth notes (each with its own stem and flag) in two
- * 4/4 measures, with a label under each note. All geometry is in units of one staff space (`s`), so it scales
- * to any width. [playingIndex] highlights the note currently sounding (-1 for none).
+ * Draws the 16-eighth phrase as [systems] staff lines: 1 puts both measures on one line, 2 puts one
+ * measure per line (more room per note, larger notation). Eighths are unbeamed, each with its own
+ * stem and flag, and each note has a label underneath. All geometry is in units of one staff space
+ * (`s`), so it scales to any width. [playingIndex] highlights the note currently sounding (-1 for none).
  */
 @Composable
-fun Staff(seq: Sequence, playingIndex: Int, modifier: Modifier = Modifier) {
+fun Staff(seq: Sequence, playingIndex: Int, systems: Int = 1, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val bravura = remember { Typeface.createFromAsset(context.assets, "Bravura.otf") }
     val ink = MaterialTheme.colorScheme.onSurface
     val accent = MaterialTheme.colorScheme.primary
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
 
-    // Crop the canvas to what is actually drawn (in staff spaces), so there is no dead space.
+    // Crop each line to what is actually drawn (in staff spaces), so there is no dead space.
     val ext = remember(seq) { staffExtent(seq) }
-    val heightSpaces = ext.labelY + 0.6f - ext.top
+    val lineSpaces = ext.labelY + 0.6f - ext.top
+    val gapSpaces = 1.0f
+    val widthSpaces = if (systems == 1) 44f else 34f // fewer notes per line, so bigger notation
+    val heightSpaces = systems * lineSpaces + (systems - 1) * gapSpaces
 
-    Canvas(modifier.fillMaxWidth().aspectRatio(44f / heightSpaces)) {
-      val s = size.width / 44f
-      withTransform({ translate(top = -ext.top * s) }) {
+    Canvas(modifier.fillMaxWidth().aspectRatio(widthSpaces / heightSpaces)) {
+      val s = size.width / widthSpaces
+      val n = seq.notes.size
+      val measuresPerSystem = maxOf(1, ((n + 7) / 8) / systems)
+      val notesPerSystem = measuresPerSystem * 8
+      val lastSystem = (n - 1) / notesPerSystem
+
+      for (sys in 0..lastSystem) {
+      val firstIdx = sys * notesPerSystem
+      withTransform({ translate(top = (-ext.top + sys * (lineSpaces + gapSpaces)) * s) }) {
         val staffTop = 7 * s
         val yBottom = 11 * s
         fun yOf(d: Int) = yBottom - (d - 30) * s / 2f
@@ -78,63 +89,63 @@ fun Staff(seq: Sequence, playingIndex: Int, modifier: Modifier = Modifier) {
             drawIntoCanvas { it.nativeCanvas.drawText(text, x, y, glyphPaint) }
         }
 
-        // Staff lines, clef, time signature.
+        // Staff lines and clef; the time signature only on the first line.
         val lineW = 0.12f * s
         for (i in 0..4) {
             val y = staffTop + i * s
             drawLine(ink, Offset(0f, y), Offset(size.width, y), lineW)
         }
         glyph(G_CLEF, 0.4f * s, yOf(32), ink)
-        glyph(TIME_4, 3.5f * s, yOf(36), ink)
-        glyph(TIME_4, 3.5f * s, yOf(32), ink)
+        if (sys == 0) {
+            glyph(TIME_4, 3.5f * s, yOf(36), ink)
+            glyph(TIME_4, 3.5f * s, yOf(32), ink)
+        }
 
-        // Measures. The first one starts right after the time signature, with no barline.
-        val left = 5.4f * s
-        val measureW = (size.width - left - 0.3f * s) / 2f
+        // Measures. The first one starts right after the clef or time signature, with no barline.
+        val left = (if (sys == 0) 5.4f else 3.7f) * s
+        val measureW = (size.width - left - 0.3f * s) / measuresPerSystem
         val headW = 1.18f * s
         val stemW = 0.12f * s
         val padStart = 1.4f * s   // room for an accidental before the first note
         val padEnd = 1.7f * s   // an up-flag on the last note extends right of the notehead
         val slotW = (measureW - padStart - padEnd - headW) / 7f
 
-        drawBar(ink, left + measureW, staffTop, 4 * s, lineW)
-        drawBar(ink, size.width - 0.3f * s, staffTop, 4 * s, lineW * 2)
-
-        val n = seq.notes.size
-        val headX = FloatArray(n) { i ->
-            val measure = i / 8
-            val slot = i % 8
-            left + measure * measureW + padStart + slot * slotW
+        for (m in 1..measuresPerSystem) {
+            val last = m == measuresPerSystem && sys == lastSystem
+            drawBar(ink, left + m * measureW, staffTop, 4 * s, if (last) lineW * 2 else lineW)
         }
 
-        for (i in 0 until n) {
+        for (i in firstIdx until minOf(n, firstIdx + notesPerSystem)) {
+            val local = i - firstIdx
+            val hx = left + (local / 8) * measureW + padStart + (local % 8) * slotW
             val note = seq.notes[i]
             val d = dia(note)
             val y = yOf(d)
             val color = if (i == playingIndex) accent else ink
 
             // Ledger lines.
-            if (d <= 28) for (ld in 28 downTo d step 2) drawLedger(ink, headX[i], yOf(ld), headW, s, lineW)
-            if (d >= 40) for (ld in 40..d step 2) drawLedger(ink, headX[i], yOf(ld), headW, s, lineW)
+            if (d <= 28) for (ld in 28 downTo d step 2) drawLedger(ink, hx, yOf(ld), headW, s, lineW)
+            if (d >= 40) for (ld in 40..d step 2) drawLedger(ink, hx, yOf(ld), headW, s, lineW)
 
             when (note.accidental) {
-                "#" -> glyph(ACC_SHARP, headX[i] - 1.15f * s, y, color)
-                "b" -> glyph(ACC_FLAT, headX[i] - 0.95f * s, y, color)
+                "#" -> glyph(ACC_SHARP, hx - 1.15f * s, y, color)
+                "b" -> glyph(ACC_FLAT, hx - 0.95f * s, y, color)
             }
-            glyph(NOTEHEAD_BLACK, headX[i], y, color)
+            glyph(NOTEHEAD_BLACK, hx, y, color)
 
             // Each eighth gets its own stem and flag: up below the middle line, down on or above it.
             val up = stemUp(d)
-            val stemX = if (up) headX[i] + headW - stemW / 2 else headX[i] + stemW / 2
+            val stemX = if (up) hx + headW - stemW / 2 else hx + stemW / 2
             val stemEnd = stemEndY(d) * s
             drawLine(color, Offset(stemX, y), Offset(stemX, stemEnd), stemW)
             glyph(if (up) FLAG_8TH_UP else FLAG_8TH_DOWN, stemX - stemW / 2, stemEnd, color)
 
             labelPaint.color = (if (i == playingIndex) accent else labelColor).toArgb()
             drawIntoCanvas {
-                it.nativeCanvas.drawText(seq.labels.getOrElse(i) { "" }, headX[i] + headW / 2, ext.labelY * s, labelPaint)
+                it.nativeCanvas.drawText(seq.labels.getOrElse(i) { "" }, hx + headW / 2, ext.labelY * s, labelPaint)
             }
         }
+      }
       }
     }
 }

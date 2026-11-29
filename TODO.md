@@ -16,7 +16,8 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [x] Accidentals preference: auto / sharps / flats (saved with the other settings)
 - [x] ~~Short scales padded with rests~~ Not needed: every pattern yields exactly 16 notes, so the web app's rest padding never triggers
 - [ ] Accidental collision handling (beams dropped on purpose: eighths use individual stems and flags)
-- [ ] Larger staff on phones; check wide and tablet layouts
+- [x] Larger staff on phones (2-line layout, now the default)
+- [ ] Check wide and tablet layouts
 - [ ] Step/degree labels: verify against the web app for every pattern
 
 ## 3. Settings and app chrome

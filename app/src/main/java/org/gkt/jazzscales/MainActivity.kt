@@ -93,6 +93,7 @@ fun JazzScalesApp() {
     }
     var bpm by remember { mutableFloatStateOf(prefs.getFloat("bpm", 100f).coerceIn(40f, 200f)) }
     var loop by remember { mutableStateOf(prefs.getBoolean("loop", true)) }
+    var lines by remember { mutableIntStateOf(prefs.getInt("lines", 2).coerceIn(1, 2)) }
     var accidentals by remember { mutableStateOf(Accidentals.fromName(prefs.getString("accidentals", null))) }
     var playing by remember { mutableStateOf(false) }
     var paused by remember { mutableStateOf(false) }
@@ -103,10 +104,10 @@ fun JazzScalesApp() {
     // Same notes and pitches; only the displayed spelling of black keys changes.
     val shown = remember(seq, accidentals) { seq?.let { s -> s.copy(notes = s.notes.map { it.spelled(accidentals) }) } }
 
-    LaunchedEffect(key, scale, patternId, bpm, loop, accidentals) {
+    LaunchedEffect(key, scale, patternId, bpm, loop, accidentals, lines) {
         prefs.edit()
             .putString("key", key).putString("scale", scale).putString("pattern", patternId)
-            .putFloat("bpm", bpm).putBoolean("loop", loop).putString("accidentals", accidentals.name)
+            .putFloat("bpm", bpm).putBoolean("loop", loop).putString("accidentals", accidentals.name).putInt("lines", lines)
             .apply()
     }
     LaunchedEffect(loop) { player.loop = loop }
@@ -180,20 +181,34 @@ fun JazzScalesApp() {
 
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                    if (shown != null) Staff(shown, playingIndex)
+                    if (shown != null) Staff(shown, playingIndex, systems = lines)
                     else Text("No chart for $key $scale")
                 }
             }
 
-            Column {
-                Text("Accidentals", style = MaterialTheme.typography.labelLarge)
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-                    Accidentals.entries.forEachIndexed { i, option ->
-                        SegmentedButton(
-                            selected = option == accidentals,
-                            onClick = { accidentals = option },
-                            shape = SegmentedButtonDefaults.itemShape(i, Accidentals.entries.size),
-                        ) { Text(option.label) }
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(Modifier.weight(3f)) {
+                    Text("Accidentals", style = MaterialTheme.typography.labelLarge)
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        Accidentals.entries.forEachIndexed { i, option ->
+                            SegmentedButton(
+                                selected = option == accidentals,
+                                onClick = { accidentals = option },
+                                shape = SegmentedButtonDefaults.itemShape(i, Accidentals.entries.size),
+                            ) { Text(option.label, maxLines = 1) }
+                        }
+                    }
+                }
+                Column(Modifier.weight(2f)) {
+                    Text("Staff lines", style = MaterialTheme.typography.labelLarge)
+                    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                        listOf(1, 2).forEachIndexed { i, option ->
+                            SegmentedButton(
+                                selected = option == lines,
+                                onClick = { lines = option },
+                                shape = SegmentedButtonDefaults.itemShape(i, 2),
+                            ) { Text(option.toString()) }
+                        }
                     }
                 }
             }
