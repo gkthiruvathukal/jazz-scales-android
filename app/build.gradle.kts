@@ -24,7 +24,7 @@ android {
     }
     kotlinOptions { jvmTarget = "17" }
     buildFeatures { compose = true }
-    androidResources { noCompress += listOf("pcm", "otf", "json") }
+    androidResources { noCompress += listOf("pcm", "otf", "json", "ogg") } // ogg: opened by file descriptor for decoding
 }
 
 dependencies {

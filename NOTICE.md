@@ -17,6 +17,17 @@ Source: https://github.com/steinbergmedia/bravura
 trimmed, faded and converted to raw 44.1 kHz mono PCM. No permission is required; credited here as a courtesy.
 Source: https://github.com/sfzinstruments/SplendidGrandPiano
 
+## Instrument samples (all sounds except the piano) — CC BY 3.0
+
+`app/src/main/assets/instruments/` holds samples of 15 General MIDI instruments (electric piano,
+vibraphone, marimba, nylon and jazz guitar, three basses, trumpet, muted trumpet, trombone, alto and
+tenor sax, flute, clarinet). They come from the FluidR3_GM soundfont by Frank Wen, as pre-rendered by
+the midi-js-soundfonts project (https://github.com/gleitz/midi-js-soundfonts), and are used under the
+Creative Commons Attribution 3.0 license (https://creativecommons.org/licenses/by/3.0/).
+Changes: only every third semitone from A1 to A7 is kept (25 notes per instrument); the Ogg Vorbis
+audio itself is unchanged. The app pitch-shifts the nearest sample for the notes in between, and
+adjusts the loudness of each instrument. `tools/extract-gm-samples.mjs` reproduces the files.
+
 ## Scale and pattern data
 
 `app/src/main/assets/scales.json` is exported from the jazz-patterns project

@@ -42,7 +42,9 @@ Physical phone: enable Developer options → USB debugging, connect, then the sa
 ```
 app/src/main/java/org/gkt/jazzscales/
   Scales.kt        data model, scales.json loader, sequenceForChart() — port of web sequence.ts
-  PianoPlayer.kt   sampler + sequencer on AudioTrack (see below)
+  SamplePlayer.kt  sampler + sequencer on AudioTrack (see below)
+  Instruments.kt   instrument list (groups, default octaves, release), release and loudness math
+  SampleBank.kt    loads the piano (raw PCM) and the other instruments (Ogg Vorbis, decoded with MediaCodec)
   Staff.kt         Compose Canvas notation renderer (see below)
   Swing.kt        swing timing and velocity (plain Kotlin, unit-tested)
   MainActivity.kt  Material 3 UI (see Screen layout)
@@ -57,9 +59,9 @@ app/src/main/assets/
 One screen that fits a phone without scrolling. The chord symbol is the top-bar title. Always visible:
 Key and Scale, an Intervals slider (Steps to Sevenths), the staff, and Tempo with the Loop switch;
 Play/Pause/Resume and Stop float bottom-right. Controls with sensible defaults live in two tabs, not
-a settings screen: **Sound** (octave, and the instrument picker once it exists), **Feel** (swing preset, off-beat
+a settings screen: **Sound** (instrument picker, octave), **Feel** (swing preset, off-beat
 accent, down-beat level) and **Notation** (Accidentals, Staff lines). Octave is playback-only
-(`PianoPlayer.transpose`); the printed notes never change.
+(`SamplePlayer.transpose`); the printed notes never change.
 Each slider is a `SliderRow` with its label and value on the left so it takes one row. Keep new
 controls out of a settings menu: put them in a tab or leave them out.
 
@@ -81,7 +83,16 @@ controls out of a settings menu: put them in a tab or leave them out.
   scales with width. Eighths are deliberately unbeamed: each note has its own stem and SMuFL flag, stem up below the middle line (B4 = step 34) and down on or above it, 3.5 spaces long (extended to reach the middle line). The canvas is cropped to the drawn extent (`staffExtent`), so keep it in sync with the drawing code. A setting picks 1 or 2 staff lines (default 2: one measure per line, 34 staff spaces wide so the notation is larger and accidentals have room; 1 line is two measures in 44 spaces and gets crowded with many accidentals). The clef repeats on each line; the time signature appears only on the first.
   Staff step numbering: C4 = 28, bottom line E4 = 30.
 - **Swing** (`Swing.kt`, plain Kotlin, unit-tested): eighths play in beat pairs, down-beat first. The off-beat lands at `ratio/(ratio+1)` of the beat; the accent adds velocity to the off-beat and the down-beat level sets the other, both only when swung (as in `player.ts`). Velocity scales the single piano layer's gain. Settings are read per note, so they change live. Run `./gradlew testDebugUnitTest`.
-- **Audio** (`PianoPlayer.kt`): Splendid Grand Piano (same source as the web app's smplr
+- **Instruments**: 16 sounds in four groups, mirroring the web app (`Instruments.kt`). The piano is the
+  bundled Splendid Grand Piano; the other 15 are FluidR3_GM samples (CC BY 3.0, credited in `NOTICE.md`)
+  extracted by `tools/extract-gm-samples.mjs` as 25 unmodified Ogg Vorbis files each (every third semitone,
+  A1 to A7, 7.6 MB in all). Picking an instrument applies its default octave (basses -2, trombone and tenor
+  sax -1). Non-piano notes end at their duration with a short release so horns and basses stay articulate
+  (the piano rings out as before). Each instrument's loudness is matched to the piano's RMS (the FluidR3
+  samples are about 5-9x quieter) with a peak ceiling so boosting never clips. Only the two most recent
+  instruments stay decoded in memory. If you change the instrument list, update the script, the list, and
+  `InstrumentsTest`.
+- **Audio** (`SamplePlayer.kt`): Splendid Grand Piano (same source as the web app's smplr
   `SplendidGrandPiano`), mezzo-piano layer, trimmed to 4 s with a 1 s fade. Other pitches are made by
   linear-interpolated resampling of the nearest sample. Note timing comes from the audio sample clock
   (render thread, 512-frame blocks), not timers, so tempo stays steady. `onNote` fires as each note is

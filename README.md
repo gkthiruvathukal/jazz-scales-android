@@ -24,8 +24,9 @@ The app is free for anyone to use. It has no accounts, no ads, no analytics and 
 - **Notation** drawn on a Compose Canvas with the [Bravura](https://github.com/steinbergmedia/bravura)
   music font (SMuFL). One or two staff lines, accidentals shown as Auto, Sharps or Flats, and no
   notation library.
-- **Piano playback** from bundled Splendid Grand Piano samples, with sample-accurate timing so
-  the tempo stays steady. Play, pause, resume, stop and loop.
+- **16 instruments** in four groups (Keys & Mallets, Guitar, Bass, Horns & Winds) with a sensible
+  default register for each and an octave control from -3 to +3, all bundled so it works offline.
+  Sample-accurate timing keeps the tempo steady. Play, pause, resume, stop and loop.
 - **Swing feels** after Ethan Iverson's "Take a Swing at It": Straight 1:1, 5-based 3:2, Triplet 2:1,
   Dotted 3:1, 7-based 4:3 and 9-based 5:4, with an off-beat accent and a down-beat level.
 - **Interval patterns**: Steps, Seconds, Thirds through Sevenths, as looping two-measure phrases
@@ -36,7 +37,7 @@ The app is free for anyone to use. It has no accounts, no ads, no analytics and 
 
 ## Coming next
 
-More instruments with a per-instrument octave, a theme toggle, an About screen, tests that compare
+A theme toggle, an About screen, tests that compare
 the interval patterns with the web app, and a signed release build. The full list is in
 [TODO.md](TODO.md).
 
@@ -60,7 +61,9 @@ attached to each run as an artifact.
 | File | Role |
 | --- | --- |
 | `Scales.kt` | Data model, `scales.json` loader, and `sequenceForChart()`, a port of the web app's `sequence.ts` |
-| `PianoPlayer.kt` | Sampler and sequencer on `AudioTrack` |
+| `SamplePlayer.kt` | Sampler and sequencer on `AudioTrack`: swing, pause, note release |
+| `Instruments.kt`, `SampleBank.kt` | The 16 instruments, and loading their samples |
+| `Swing.kt` | Swing timing and velocity (plain Kotlin, unit-tested) |
 | `Staff.kt` | Notation renderer on a Compose Canvas |
 | `MainActivity.kt` | Material 3 UI |
 
@@ -85,5 +88,6 @@ colleagues thanked in the
 ## License
 
 The code is released under the [MIT License](LICENSE). Bundled third-party assets are listed in
-[NOTICE.md](NOTICE.md): the Bravura font (SIL Open Font License 1.1) and the Splendid Grand Piano
-samples (public domain).
+[NOTICE.md](NOTICE.md): the Bravura font (SIL Open Font License 1.1), the Splendid Grand Piano
+samples (public domain), and the other instruments' samples, from the FluidR3_GM soundfont
+(Creative Commons Attribution 3.0).

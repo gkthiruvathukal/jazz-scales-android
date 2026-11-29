@@ -84,7 +84,7 @@ fun JazzScalesTheme(content: @Composable () -> Unit) {
 fun JazzScalesApp() {
     val context = LocalContext.current
     val data = remember { ScaleData.load(context) }
-    val player = remember { PianoPlayer(context) }
+    val player = remember { SamplePlayer(context) }
     DisposableEffect(Unit) { onDispose { player.stop() } }
 
     // Last-used settings, validated against the data in case it changed.
@@ -102,6 +102,9 @@ fun JazzScalesApp() {
     var feelId by remember {
         mutableStateOf(prefs.getString("feel", null)?.takeIf { id -> SWING_FEELS.any { it.id == id } } ?: "straight")
     }
+    var instrumentId by remember {
+        mutableStateOf(prefs.getString("instrument", null)?.takeIf { id -> INSTRUMENTS.any { it.id == id } } ?: Instrument.PIANO_ID)
+    }
     var octave by remember { mutableIntStateOf(prefs.getInt("octave", 0).coerceIn(-3, 3)) }
     var accent by remember { mutableFloatStateOf(prefs.getInt("accent", 20).coerceIn(0, 60).toFloat()) }
     var downbeat by remember { mutableFloatStateOf(prefs.getInt("downbeat", 100).coerceIn(30, 120).toFloat()) }
@@ -115,15 +118,17 @@ fun JazzScalesApp() {
     // Same notes and pitches; only the displayed spelling of black keys changes.
     val shown = remember(seq, accidentals) { seq?.let { s -> s.copy(notes = s.notes.map { it.spelled(accidentals) }) } }
 
-    LaunchedEffect(key, scale, patternId, bpm, loop, accidentals, lines, feelId, accent, downbeat, octave) {
+    LaunchedEffect(key, scale, patternId, bpm, loop, accidentals, lines, feelId, accent, downbeat, octave, instrumentId) {
         prefs.edit()
             .putString("key", key).putString("scale", scale).putString("pattern", patternId)
             .putFloat("bpm", bpm).putBoolean("loop", loop).putString("accidentals", accidentals.name).putInt("lines", lines)
-            .putInt("octave", octave).putString("feel", feelId).putInt("accent", accent.toInt()).putInt("downbeat", downbeat.toInt())
+            .putString("instrument", instrumentId).putInt("octave", octave).putString("feel", feelId).putInt("accent", accent.toInt()).putInt("downbeat", downbeat.toInt())
             .apply()
     }
     LaunchedEffect(loop) { player.loop = loop }
     LaunchedEffect(octave) { player.transpose = octave * 12 }
+    val instrument = INSTRUMENTS.first { it.id == instrumentId }
+    LaunchedEffect(instrument) { player.instrument = instrument }
     val feel = SWING_FEELS.first { it.id == feelId }
     val swung = feel.ratio > 1.0
     LaunchedEffect(feel, accent, downbeat) {
@@ -234,14 +239,21 @@ fun JazzScalesApp() {
                 }
             }
             when (tab) {
-                0 -> SliderRow("Octave", if (octave > 0) "+$octave" else if (octave < 0) "\u2212${-octave}" else "0") { m ->
-                    Slider(
-                        value = octave.toFloat(),
-                        onValueChange = { octave = it.roundToInt() },
-                        valueRange = -3f..3f,
-                        steps = 5,
-                        modifier = m,
-                    )
+                0 -> {
+                    InstrumentPicker(instrument, Modifier.fillMaxWidth()) { picked ->
+                        stop()
+                        instrumentId = picked.id
+                        octave = picked.octave // a sensible register for the sound; adjust with the slider
+                    }
+                    SliderRow("Octave", if (octave > 0) "+$octave" else if (octave < 0) "\u2212${-octave}" else "0") { m ->
+                        Slider(
+                            value = octave.toFloat(),
+                            onValueChange = { octave = it.roundToInt() },
+                            valueRange = -3f..3f,
+                            steps = 5,
+                            modifier = m,
+                        )
+                    }
                 }
                 1 -> {
                     Dropdown("Feel", feel.label, SWING_FEELS.map { it.label }, Modifier.fillMaxWidth()) { label ->
@@ -284,6 +296,37 @@ fun JazzScalesApp() {
 
             // Leave room so the FAB never covers the last control.
             Spacer(Modifier.height(72.dp))
+        }
+    }
+}
+
+/** The instrument dropdown, with a heading above each group of sounds. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun InstrumentPicker(selected: Instrument, modifier: Modifier, onSelect: (Instrument) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(expanded, { expanded = it }, modifier) {
+        OutlinedTextField(
+            value = selected.label,
+            onValueChange = {},
+            readOnly = true,
+            singleLine = true,
+            label = { Text("Instrument") },
+            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
+            modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
+        )
+        ExposedDropdownMenu(expanded, { expanded = false }) {
+            INSTRUMENTS.groupBy { it.group }.forEach { (group, items) ->
+                Text(
+                    group,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                )
+                items.forEach {
+                    DropdownMenuItem(text = { Text(it.label) }, onClick = { onSelect(it); expanded = false })
+                }
+            }
         }
     }
 }

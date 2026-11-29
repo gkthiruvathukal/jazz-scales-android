@@ -28,13 +28,13 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [ ] Status-bar icon contrast under edge-to-edge
 
 ## 4. Instruments (largest item)
-- [ ] Decide the audio engine: more bundled samples vs SF2 soundfont + synth (TinySoundFont via NDK)
-- [ ] General MIDI instruments grouped as Keys & Mallets, Guitar, Bass, Horns & Winds
-- [ ] Instrument picker UI
-- [ ] Per-instrument default octave (e.g. basses −2, low horns −1)
+- [x] Decide the audio engine: pre-rendered samples (FluidR3_GM, CC BY 3.0) over SF2 + synth; kept native-code free
+- [x] General MIDI instruments grouped as Keys & Mallets, Guitar, Bass, Horns & Winds (15 + the piano)
+- [x] Instrument picker UI (Sound tab)
+- [x] Per-instrument default octave (e.g. basses −2, low horns −1)
 - [x] Octave control, −3 to +3, playback only (Sound tab)
 - [ ] Piano: all four velocity layers, and the sharp-named samples that failed to download
-- [ ] Keep the APK size reasonable (currently ~20 MB)
+- [x] Keep the APK size reasonable (debug APK is now ~27 MB; the samples are 7.6 MB of that)
 
 ## 5. Interval patterns
 - [x] Verify Seconds … Sevenths sequences note-for-note against the web app
