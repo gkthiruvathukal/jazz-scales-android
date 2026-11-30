@@ -40,6 +40,41 @@ The app is free for anyone to use. It has no accounts, no ads, no analytics and 
 - **Your settings are remembered** between launches.
 - **Material 3 with dynamic color**, following the system light or dark theme.
 
+## Screenshots
+
+From the Pixel 8 emulator. Each step is explained in the [feature walkthrough](docs/screenshots/features.md).
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/01-splash.png" width="220" alt="Splash"><br><sub>Splash</sub></td>
+    <td align="center"><img src="docs/screenshots/02-developer-preview.png" width="220" alt="Developer preview terms"><br><sub>Developer preview terms</sub></td>
+    <td align="center"><img src="docs/screenshots/03-main.png" width="220" alt="C major, 100 BPM, Grand Piano"><br><sub>C major, 100 BPM, Grand Piano</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/04-key-menu.png" width="220" alt="Pick a key"><br><sub>Pick a key</sub></td>
+    <td align="center"><img src="docs/screenshots/05-key-eb.png" width="220" alt="E♭ major"><br><sub>E♭ major</sub></td>
+    <td align="center"><img src="docs/screenshots/06-scale-menu.png" width="220" alt="Pick a scale"><br><sub>Pick a scale</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/07-scale-dorian.png" width="220" alt="E♭ Dorian"><br><sub>E♭ Dorian</sub></td>
+    <td align="center"><img src="docs/screenshots/08-scale-melodic-minor.png" width="220" alt="E♭ Melodic Minor"><br><sub>E♭ Melodic Minor</sub></td>
+    <td align="center"><img src="docs/screenshots/09-tempo-slow.png" width="220" alt="Slow: 59 BPM"><br><sub>Slow: 59 BPM</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/10-tempo-fast.png" width="220" alt="Fast: 150 BPM"><br><sub>Fast: 150 BPM</sub></td>
+    <td align="center"><img src="docs/screenshots/11-instrument-menu.png" width="220" alt="Pick an instrument"><br><sub>Pick an instrument</sub></td>
+    <td align="center"><img src="docs/screenshots/12-instrument-vibraphone.png" width="220" alt="Vibraphone"><br><sub>Vibraphone</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/13-feel-menu.png" width="220" alt="Pick a swing feel"><br><sub>Pick a swing feel</sub></td>
+    <td align="center"><img src="docs/screenshots/14-feel-swing-3-2.png" width="220" alt="3:2 swing"><br><sub>3:2 swing</sub></td>
+    <td align="center"><img src="docs/screenshots/15-notation-sharps.png" width="220" alt="Sharps"><br><sub>Sharps</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/16-notation-one-staff-line.png" width="220" alt="One staff line"><br><sub>One staff line</sub></td>
+  </tr>
+</table>
+
 ## Install a preview build
 
 Preview builds are published as GitHub pre-releases on the
