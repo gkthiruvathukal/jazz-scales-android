@@ -4,6 +4,48 @@ Native Android rebuild of the web app in `../jazz-patterns/projects/web` (TypeSc
 Goal: a good Material 3 Android app that follows platform guidelines, not a WebView wrapper.
 iOS may follow later; keep music logic in plain Kotlin so it can be shared.
 
+## Resume here (state as of 2026-11-29)
+
+**v0.1.0, a developer pre-release, is published**:
+https://github.com/gkthiruvathukal/jazz-scales-android/releases/tag/v0.1.0 (signed APK + `.sha256`).
+`main` is at that commit, CI is green, and the working tree was clean after it.
+
+**Next up** (the author deferred it earlier, and it settles open issues #1 and #2):
+1. Install v0.1.0 on the author's Pixel 8 (steps in the README, no USB debugging needed) and listen.
+   Check note release on horns/basses/vibraphone (#1), the octave extremes ±3 per instrument (#2),
+   tempo steadiness, and whether the highlight matches what is heard.
+2. Fix what the test finds and ship it as `v0.1.1`. Never reuse or move a published tag.
+3. Then the rest of [TODO.md](TODO.md): the piano's other velocity layers, audible-time highlight
+   sync, theme toggle, adaptive launcher icon (also the Android 12+ system splash), accessibility,
+   tablet/landscape, R8 release build.
+
+**Working agreements**
+- **No `Co-Authored-By` or any Claude attribution** in commits, PR bodies or files (the author
+  dislikes it). Write plain commit messages.
+- Ask before committing or pushing work that wasn't requested, and before anything outward-facing
+  (repo secrets, tags, releases, issues).
+- Verify UI work in the emulator (screenshots); say plainly what is verified and what isn't. Audio
+  quality can't be judged on the emulator, only by ear on a phone.
+- Keep new controls out of a settings screen: tabs or nothing.
+- Don't run `git stash` or other state-changing git commands "to look around".
+
+**Credentials.** The release signing key lives only on the author's Mac, in
+`~/.jazz-scales-signing/` (`release.jks`, `passwords.txt`; both mode 600, to be backed up by the
+author), and as the four repository secrets listed under Releasing. Never commit them or print the
+passwords. Losing the keystore means installed copies can't be updated.
+
+**Two paths, one project**: `/Volumes/Work/android-mva` and `/Users/gthiruvathukal/Work/android-mva`.
+Use the first. The Gradle/emulator environment variables below must be exported in every shell
+(each tool call starts a fresh shell; the plain `./gradlew` fails with "Unable to locate a Java Runtime").
+
+**Gotchas learned the hard way**
+- macOS `sed -i` needs `''`; prefer small Python edits. Keep Kotlin raw strings (`"""`) out of Python
+  triple-quoted strings.
+- Lint is part of CI and `assembleRelease` and fails on errors, e.g. use `LocalActivity.current`, not
+  `LocalContext.current as Activity`.
+- The emulator needs a second or two to render after a tap; take screenshots after a short wait.
+- aapt prints harmless `ResourceType` warnings for the placeholder launcher icon.
+
 ## Stack
 
 - Kotlin 2.2, Jetpack Compose (BOM 2025.06.01), Material 3 with dynamic color.
@@ -35,7 +77,12 @@ adb shell am start -n org.gkt.jazzscales/.MainActivity
 adb exec-out screencap -p > shot.png         # screenshot for visual checks
 ```
 
-Physical phone: enable Developer options → USB debugging, connect, then the same `adb install -r`.
+Physical phone: either enable Developer options → USB debugging, connect, and use the same
+`adb install -r`, or sideload a release APK from the GitHub Releases page with no USB debugging (the
+README's "Install a preview build"). A CI-built APK and a locally built one are signed with different
+keys, so switching between them needs an uninstall first.
+
+Checks CI runs (run them before pushing): `./gradlew assembleDebug lint testDebugUnitTest`.
 
 ## Layout
 
@@ -46,22 +93,29 @@ app/src/main/java/org/gkt/jazzscales/
   Instruments.kt   instrument list (groups, default octaves, release), release and loudness math
   SampleBank.kt    loads the piano (raw PCM) and the other instruments (Ogg Vorbis, decoded with MediaCodec)
   Staff.kt         Compose Canvas notation renderer (see below)
-  Swing.kt        swing timing and velocity (plain Kotlin, unit-tested)
-  MainActivity.kt  Material 3 UI (see Screen layout)
+  Swing.kt         swing timing and velocity (plain Kotlin, unit-tested)
+  Intro.kt         splash, first-launch developer-preview acknowledgment gate, About dialog
+  MainActivity.kt  Material 3 UI (see Screen layout); wraps the app in IntroGate
+app/src/main/res/drawable-nodpi/logo.png   splash/About logo (the web app's ii-V-I icon; placeholder)
+app/src/test/java/...  SwingTest, SequenceParityTest, InstrumentsTest; resources/sequence-fixtures.json
+tools/             gen-sequence-fixtures.mjs, extract-gm-samples.mjs
+.github/workflows/ build.yml (every push/PR), release.yml (tags only)
 app/src/main/assets/
   scales.json      copied verbatim from ../jazz-patterns/projects/web/src/data/scales.json
   Bravura.otf      SMuFL music font (SIL OFL)
   piano/<midi>.pcm raw 44.1 kHz mono s16le piano samples, MIDI 48–96 (28 files)
+  instruments/<id>/<midi>.ogg  15 FluidR3_GM instruments, 25 Ogg files each (375 files, 7.6 MB)
 ```
 
 ## Screen layout
 
 One screen that fits a phone without scrolling. The chord symbol is the top-bar title. Always visible:
 Key and Scale, an Intervals slider (Steps to Sevenths), the staff, and Tempo with the Loop switch;
-Play/Pause/Resume and Stop float bottom-right. Controls with sensible defaults live in two tabs, not
+Play/Pause/Resume and Stop float bottom-right. Controls with sensible defaults live in three tabs, not
 a settings screen: **Sound** (instrument picker, octave), **Feel** (swing preset, off-beat
 accent, down-beat level) and **Notation** (Accidentals, Staff lines). Octave is playback-only
 (`SamplePlayer.transpose`); the printed notes never change.
+The top bar also has an **About** button (version, copyright, credits).
 Each slider is a `SliderRow` with its label and value on the left so it takes one row. Keep new
 controls out of a settings menu: put them in a tab or leave them out.
 
@@ -92,6 +146,12 @@ controls out of a settings menu: put them in a tab or leave them out.
   samples are about 5-9x quieter) with a peak ceiling so boosting never clips. Only the two most recent
   instruments stay decoded in memory. If you change the instrument list, update the script, the list, and
   `InstrumentsTest`.
+- **Preview gate** (`Intro.kt`): `IntroGate` shows a ~2.2 s splash (`SPLASH_MILLIS`, tap to skip), then
+  the acknowledgment screen until the user ticks the box and continues; acceptance is stored in
+  SharedPreferences `legal` (`accepted_terms` >= `TERMS_VERSION`; bump the constant to re-prompt
+  everyone if the wording changes materially). Quit finishes the activity. An app can't gate its own
+  install, so this gate is on first launch. The copyright line is `COPYRIGHT` ("© 2026 George K.
+  Thiruvathukal"); keep it on the splash, the terms screen and About.
 - **Audio** (`SamplePlayer.kt`): Splendid Grand Piano (same source as the web app's smplr
   `SplendidGrandPiano`), mezzo-piano layer, trimmed to 4 s with a 1 s fade. Other pitches are made by
   linear-interpolated resampling of the nearest sample. Note timing comes from the audio sample clock
@@ -125,18 +185,16 @@ if it is lost, installed copies can't be updated (users would have to uninstall 
 
 ## Status
 
-Working MVP, verified in the Pixel 8 emulator: renders notation, plays and loops the piano, moves the
-highlight. Audio quality has not been listened to by the author yet; not yet run on a physical device.
+Feature-complete for a first preview: notation (1 or 2 staff lines, Auto/Sharps/Flats), 16 instruments
+with octave control, swing feels with accent and down-beat, pause/resume/stop/loop, saved settings,
+interval patterns verified against the web app (2,548-case parity test), splash plus acknowledgment
+plus About, and a tag-driven signed release. Verified in the Pixel 8 emulator and by unit tests; the
+author has not yet listened on a physical phone.
 
-Known gaps in the MVP: straight eighths only; no key signature (accidentals written on every note);
-no pause/resume; placeholder launcher icon; status-bar clock contrast; staff is small on phones.
-
-## Remaining work to match the web app
-
-See the roadmap in the project conversation/README; in short: transport (pause/resume), swing feel and
-accents, instruments, octave shift, accidental preference, key signatures, offline sound management
-(unneeded if samples stay bundled), dark/light toggle, About screen, icon, tablet layout, release
-signing. Reference behavior lives in `../jazz-patterns/projects/web/README.md` and `src/`.
+Known gaps: placeholder launcher icon; status-bar clock contrast under edge-to-edge; no theme toggle;
+no accessibility pass; phone portrait only (tablet/landscape unchecked). Open issues: #1 (tune note
+release times by ear) and #2 (octave extremes ±3). The prioritised list is [TODO.md](TODO.md). Reference
+behavior for anything not yet ported lives in `../jazz-patterns/projects/web/README.md` and `src/`.
 
 ## License
 

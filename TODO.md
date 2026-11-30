@@ -45,14 +45,14 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [ ] Accessibility: content descriptions or a text alternative for the staff; TalkBack pass
 - [ ] Tablet and landscape layouts
 - [ ] Audio focus handling; optional background playback with a media notification
-- [ ] Test on a physical Pixel 8 (so far only the emulator), including audio latency
+- [ ] Test v0.1.0 on a physical Pixel 8 (so far only the emulator), including audio latency; settles issues #1 and #2
 
 ## 7. Release
-- [x] Tag-triggered release workflow with a signed APK and tag-derived versions (needs the signing secrets set)
-- [ ] Generate the signing keystore, set the repository secrets, and cut v0.1.0
+- [x] Tag-triggered release workflow with a signed APK and tag-derived versions
+- [x] Signing keystore generated (`~/.jazz-scales-signing/`, back it up), secrets set, v0.1.0 published
 - [ ] R8-minified release build
 - [ ] Play Store listing: icon, screenshots, privacy statement (the app has no accounts and no network)
-- [ ] CI build (GitHub Actions), mirroring the web deploy workflow
+- [x] CI build (GitHub Actions): build.yml on every push/PR, release.yml on tags
 
 ## Not needed
 - Offline sound manager and PWA install flow: sounds are bundled in the APK.
