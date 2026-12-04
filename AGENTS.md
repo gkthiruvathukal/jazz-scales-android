@@ -77,6 +77,15 @@ adb shell am start -n org.gkt.jazzscales/.MainActivity
 adb exec-out screencap -p > shot.png         # screenshot for visual checks
 ```
 
+Scripts for a fresh checkout (both macOS and Linux):
+- `tools/setup-env.sh` installs JDK 17, the Android command-line tools and the SDK packages (platform 35,
+  build-tools 35.0.0, platform-tools, emulator, Android 15 system image), accepts licenses and writes
+  `local.properties`. Homebrew on macOS, apt on Debian/Ubuntu. The macOS path is untested on a clean
+  machine and the Linux path has never been run; fix it if a user reports a problem.
+- `tools/run-emulator.sh [--avd NAME] [--headless] [--no-build] [--wipe]` finds the JDK and SDK without
+  exported variables, builds, creates the `pixel8` AVD if missing, boots or reuses an emulator/device,
+  installs and launches. Emulator log: `build/emulator.log`. Prefer it to hand-typed adb commands.
+
 Physical phone: either enable Developer options → USB debugging, connect, and use the same
 `adb install -r`, or sideload a release APK from the GitHub Releases page with no USB debugging (the
 README's "Install a preview build"). A CI-built APK and a locally built one are signed with different
@@ -98,7 +107,7 @@ app/src/main/java/org/gkt/jazzscales/
   MainActivity.kt  Material 3 UI (see Screen layout); wraps the app in IntroGate
 app/src/main/res/drawable-nodpi/logo.png   splash/About logo (the web app's ii-V-I icon; placeholder)
 app/src/test/java/...  SwingTest, SequenceParityTest, InstrumentsTest; resources/sequence-fixtures.json
-tools/             gen-sequence-fixtures.mjs, extract-gm-samples.mjs
+tools/             gen-sequence-fixtures.mjs, extract-gm-samples.mjs, setup-env.sh, run-emulator.sh
 .github/workflows/ build.yml (every push/PR), release.yml (tags only)
 app/src/main/assets/
   scales.json      copied verbatim from ../jazz-patterns/projects/web/src/data/scales.json
