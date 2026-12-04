@@ -105,11 +105,37 @@ yourself as described below.
 You need JDK 17 and the Android SDK (platform 35, build-tools 35.0.0). Use the Gradle wrapper,
 not a system Gradle: AGP 8.x does not work with Gradle 9.x.
 
+**One-time setup.** On macOS (with [Homebrew](https://brew.sh)) or Debian/Ubuntu Linux:
+
+```bash
+tools/setup-env.sh
+```
+
+It installs JDK 17, the Android command-line tools, and the SDK packages (platform 35,
+build-tools, platform-tools, emulator, an Android 15 system image), accepts the SDK licenses and
+writes `local.properties`. It may ask for your password (`brew` or `sudo apt`). On Linux the
+emulator also needs hardware virtualization (`/dev/kvm`). On other systems, install
+[Android Studio](https://developer.android.com/studio) (it brings the JDK and SDK) or the pieces
+listed above by hand.
+
 ```bash
 ./gradlew assembleDebug            # -> app/build/outputs/apk/debug/app-debug.apk
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n org.gkt.jazzscales/.MainActivity
 ```
+
+To build and try it in an emulator in one step, run:
+
+```bash
+tools/run-emulator.sh              # build, boot the emulator, install, launch
+tools/run-emulator.sh --headless   # no emulator window (CI, remote machines)
+```
+
+The script finds the JDK and the Android SDK (from `JAVA_HOME`, `ANDROID_HOME`,
+`local.properties` or the usual install locations), creates a Pixel 8 AVD (Android 15) if you
+don't have one, reuses an emulator or phone that is already connected, and launches the app. Other
+options: `--avd NAME`, `--no-build`, `--wipe`. It needs the SDK's `platform-tools`, `emulator` and
+`cmdline-tools` packages.
 
 The emulator and macOS setup notes are in [AGENTS.md](AGENTS.md). Every push and pull request is
 built, linted and tested by [GitHub Actions](.github/workflows/build.yml), and the debug APK is
