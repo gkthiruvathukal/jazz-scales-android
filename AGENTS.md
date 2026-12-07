@@ -33,6 +33,11 @@ long as users can see that loading is happening.
   read as being stuck.
 - Verify UI work in the emulator (screenshots); say plainly what is verified and what isn't. Audio
   quality can't be judged on the emulator, only by ear on a phone.
+- **Keep the models current.** `docs/ARCHITECTURE.md` (and the overview diagram in the README) describe
+  the code as it is. Any change to files, data flow, threading, playback states or core types updates
+  them in the same commit; its "Keeping this current" table says which diagram. Check before every
+  commit that touches `app/src/main` or `tools/`. After editing a diagram, check on GitHub that it renders and
+  reads clearly.
 - Keep new controls out of a settings screen: on the main screen, in the top bar or a tab, or nothing.
   Don't tuck controls into the About dialog.
 - Don't run `git stash` or other state-changing git commands "to look around".
@@ -104,6 +109,8 @@ keys, so switching between them needs an uninstall first.
 Checks CI runs (run them before pushing): `./gradlew assembleDebug lint testDebugUnitTest`.
 
 ## Layout
+
+Models (components, playback sequence, transport states, domain) are in `docs/ARCHITECTURE.md`.
 
 ```
 app/src/main/java/org/gkt/jazzscales/
