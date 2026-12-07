@@ -28,7 +28,7 @@ The app is free for anyone to use. It has no accounts, no ads, no analytics and 
   notation library.
 - **17 instruments** in four groups (Keys & Mallets, Guitar, Bass, Horns & Winds) with a sensible
   default register for each and an octave control from -3 to +3, all bundled so it works offline.
-  Two grand pianos are included. A progress bar shows while an instrument is being decompressed.
+  There are two grand pianos, Grand Piano (Splendid) and Acoustic Grand Piano. A progress bar shows while an instrument is being decompressed.
   Sample-accurate timing keeps the tempo steady. Play, pause, resume, stop and loop.
 - **Swing feels** after Ethan Iverson's "Take a Swing at It": Straight 1:1, 5-based 3:2, Triplet 2:1,
   Dotted 3:1, 7-based 4:3 and 9-based 5:4, with an off-beat accent and a down-beat level.
@@ -37,7 +37,7 @@ The app is free for anyone to use. It has no accounts, no ads, no analytics and 
 - **Note highlight** that follows playback, plus a tempo from 40 to 240 BPM (default 96).
 - **Developer-preview splash and acknowledgment**: a splash screen, then a first-launch screen where
   you accept the use-at-your-own-risk, no-guaranteed-support terms (asked once). An About dialog
-  shows the version, the copyright, the credits, links and ways to support the work.
+  shows the version, the copyright, the credits, links, and ways to support the work with QR codes.
 - **Your settings are remembered** between launches.
 - **Material 3 with dynamic color**. The **Theme** button chooses System, Light or Dark.
 
