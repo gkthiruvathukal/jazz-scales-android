@@ -21,7 +21,8 @@ data class Instrument(
 
 // Keep the non-piano ids in sync with tools/extract-gm-samples.mjs.
 val INSTRUMENTS = listOf(
-    Instrument(Instrument.PIANO_ID, "Grand Piano", "Keys & Mallets", 0, null),
+    Instrument(Instrument.PIANO_ID, "Grand Piano (Splendid)", "Keys & Mallets", 0, null),
+    Instrument("acoustic_grand_piano", "Acoustic Grand Piano", "Keys & Mallets", 0, null),
     Instrument("electric_piano_1", "Electric Piano", "Keys & Mallets", 0, 0.25),
     Instrument("vibraphone", "Vibraphone", "Keys & Mallets", 0, 0.5),
     Instrument("marimba", "Marimba", "Keys & Mallets", 0, 0.2),

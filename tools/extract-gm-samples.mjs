@@ -14,7 +14,7 @@ import { fileURLToPath } from "node:url";
 
 // Keep in sync with INSTRUMENTS in Instruments.kt (everything except the bundled piano).
 const INSTRUMENTS = [
-  "electric_piano_1", "vibraphone", "marimba",
+  "acoustic_grand_piano", "electric_piano_1", "vibraphone", "marimba",
   "acoustic_guitar_nylon", "electric_guitar_jazz",
   "acoustic_bass", "electric_bass_finger", "fretless_bass",
   "trumpet", "muted_trumpet", "trombone", "alto_sax", "tenor_sax", "flute", "clarinet",

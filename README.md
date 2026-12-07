@@ -26,7 +26,7 @@ The app is free for anyone to use. It has no accounts, no ads, no analytics and 
 - **Notation** drawn on a Compose Canvas with the [Bravura](https://github.com/steinbergmedia/bravura)
   music font (SMuFL). One or two staff lines, accidentals shown as Auto, Sharps or Flats, and no
   notation library.
-- **16 instruments** in four groups (Keys & Mallets, Guitar, Bass, Horns & Winds) with a sensible
+- **17 instruments** in four groups (Keys & Mallets, Guitar, Bass, Horns & Winds) with a sensible
   default register for each and an octave control from -3 to +3, all bundled so it works offline.
   Sample-accurate timing keeps the tempo steady. Play, pause, resume, stop and loop.
 - **Swing feels** after Ethan Iverson's "Take a Swing at It": Straight 1:1, 5-based 3:2, Triplet 2:1,
@@ -176,7 +176,7 @@ local builds still work. Details for contributors are in [AGENTS.md](AGENTS.md).
 | --- | --- |
 | `Scales.kt` | Data model, `scales.json` loader, and `sequenceForChart()`, a port of the web app's `sequence.ts` |
 | `SamplePlayer.kt` | Sampler and sequencer on `AudioTrack`: swing, pause, note release |
-| `Instruments.kt`, `SampleBank.kt` | The 16 instruments, and loading their samples |
+| `Instruments.kt`, `SampleBank.kt` | The 17 instruments, and loading their samples |
 | `Swing.kt` | Swing timing and velocity (plain Kotlin, unit-tested) |
 | `Staff.kt` | Notation renderer on a Compose Canvas |
 | `MainActivity.kt` | Material 3 UI |
