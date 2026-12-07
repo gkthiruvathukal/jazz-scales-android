@@ -50,6 +50,12 @@ fun releaseGain(age: Int, gate: Int, release: Int): Float {
     return if (over >= release) 0f else 1f - over.toFloat() / release
 }
 
+/**
+ * Some FluidR3 recordings above an instrument's range are digital silence. They are left out, so those
+ * notes are pitch-shifted from the nearest real recording. "Silent" means below about -60 dBFS.
+ */
+fun isSilent(pcm: ShortArray): Boolean = pcm.none { it >= 33 || it <= -33 }
+
 /** Loudness of the piano samples (median RMS of the first half second); the other sounds are matched to it. */
 const val REFERENCE_RMS = 0.146
 

@@ -38,6 +38,13 @@ class InstrumentsTest {
         }
     }
 
+    @Test fun silentRecordingsAreRecognised() {
+        assertTrue(isSilent(ShortArray(100)))
+        assertTrue(isSilent(shortArrayOf(0, 32, -32)))
+        assertFalse(isSilent(shortArrayOf(0, 33)))
+        assertFalse(isSilent(shortArrayOf(Short.MIN_VALUE)))
+    }
+
     @Test fun noteReleaseHoldsThenFadesLinearly() {
         assertEquals(1f, releaseGain(0, 1000, 400), 0f)
         assertEquals(1f, releaseGain(1000, 1000, 400), 0f)   // still full at the gate

@@ -35,7 +35,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [x] Instrument picker UI (Sound tab)
 - [x] Progress bar and "Loading…" on Play while an instrument loads
 - [ ] Review the delay on non-piano instruments (noticed on a Pixel 8); likely first-use decoding, not yet timed
-- [ ] Silent high samples (alto sax, electric and fretless bass, jazz guitar, muted trumpet, trombone): notes drop out at raised octaves (see #2)
+- [x] Silent high samples are skipped, so those notes are pitch-shifted from the nearest real one (how they sound is part of #2)
 - [x] Two pianos, as in the web app: GM Acoustic Grand Piano and Grand Piano (Splendid, which the web app labels "Salamander")
 - [x] Per-instrument default octave (e.g. basses −2, low horns −1)
 - [x] Octave control, −3 to +3, playback only (Sound tab)

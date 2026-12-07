@@ -36,11 +36,12 @@ class SampleLoader(private val context: Context) {
     private fun loadOgg(instrument: Instrument, onProgress: (Float) -> Unit): SampleBank {
         val dir = "instruments/${instrument.id}"
         val names = context.assets.list(dir) ?: emptyArray()
-        val samples = names.withIndex().associate { (i, name) ->
+        val decoded = names.withIndex().associate { (i, name) ->
             val (pcm, rate) = decodeOgg("$dir/$name")
             onProgress((i + 1f) / names.size)
             name.removeSuffix(".ogg").toInt() to Sample(pcm, rate / 44100.0)
         }
+        val samples = decoded.filterValues { !isSilent(it.data) }
         val rms = samples.values.map { s ->
             val n = minOf(s.data.size, (s.rateFactor * 44100 * 0.5).toInt())
             if (n == 0) 0.0 else sqrt((0 until n).sumOf { (s.data[it] / 32768.0).let { v -> v * v } } / n)
