@@ -24,7 +24,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 ## 3. Settings and app chrome
 - [x] Persist last key, scale, pattern, tempo and loop (SharedPreferences; move to DataStore if settings grow)
 - [x] Scale picker grouped by family, as in the web app (`ScaleGroups.kt`)
-- [x] In-app dark / light / system theme toggle (About dialog)
+- [x] In-app dark / light / system theme toggle (Theme button in the top bar)
 - [x] Version shown in the app (About dialog), with a link to releases
 - [x] About dialog with copyright, credits, project description, free-for-all statement, links and QR codes
 - [ ] Status-bar icon contrast under edge-to-edge
