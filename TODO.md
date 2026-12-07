@@ -10,6 +10,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [x] Off-beat accent and down-beat level (active for swung feels)
 - [x] Note highlight stays in sync through pause/resume and loop
 - [ ] Audible-time highlight sync (events currently fire about one buffer early)
+- [ ] Tempo range and default to match the web app: 40–240, default 96 (now 40–200, default 100)
 
 ## 2. Notation
 - [x] ~~Key signatures~~ Decided against: the web app and print book write an accidental on every sharp/flat note, and most of the 26 scales are not diatonic
@@ -22,6 +23,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 
 ## 3. Settings and app chrome
 - [x] Persist last key, scale, pattern, tempo and loop (SharedPreferences; move to DataStore if settings grow)
+- [ ] Scale picker grouped by family, as in the web app: major, melodic minor and harmonic minor modes, then other scales (`SCALE_GROUPS` in `main.ts`)
 - [ ] In-app dark / light / system theme toggle
 - [x] Version shown in the app (About dialog); link to releases still to add
 - [x] About dialog with copyright and credits; still to add: project description, free-for-all statement, links, QR codes (GitHub Sponsors, Loyola CS giving)
@@ -31,6 +33,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [x] Decide the audio engine: pre-rendered samples (FluidR3_GM, CC BY 3.0) over SF2 + synth; kept native-code free
 - [x] General MIDI instruments grouped as Keys & Mallets, Guitar, Bass, Horns & Winds (15 + the piano)
 - [x] Instrument picker UI (Sound tab)
+- [ ] Two pianos, as in the web app: GM Acoustic Grand Piano and Grand Piano (Salamander); there is only one "Grand Piano" now
 - [x] Per-instrument default octave (e.g. basses −2, low horns −1)
 - [x] Octave control, −3 to +3, playback only (Sound tab)
 - [ ] Piano: all four velocity layers, and the sharp-named samples that failed to download
