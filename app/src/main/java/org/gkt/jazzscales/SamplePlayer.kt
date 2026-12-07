@@ -3,6 +3,7 @@ package org.gkt.jazzscales
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioFormat
+import android.media.AudioTimestamp
 import android.media.AudioTrack
 import kotlin.math.max
 import kotlin.math.pow
@@ -73,7 +74,7 @@ class SamplePlayer(context: Context) {
 
     val isPlaying get() = running
 
-    /** Play [midiNotes] as eighth notes. [onNote] gets the index of each note as it is scheduled. */
+    /** Play [midiNotes] as eighth notes. [onNote] gets the index of each note as it reaches the output. */
     fun play(midiNotes: List<Int>, onNote: (Int) -> Unit, onFinished: () -> Unit) {
         stop()
         paused = false
@@ -139,6 +140,10 @@ class SamplePlayer(context: Context) {
         val fadeStep = 1f / (PAUSE_FADE_SECONDS * SAMPLE_RATE)
         val silence = ShortArray(BLOCK)
 
+        // Notes are mixed ahead of what is heard, so each highlight waits until its first frame plays.
+        val pending = NoteQueue()
+        val timestamp = AudioTimestamp()
+
         track.play()
         try {
             while (running) {
@@ -149,6 +154,7 @@ class SamplePlayer(context: Context) {
                     if (gain <= 0f) { // fully faded: freeze voices and write silence
                         track.write(silence, 0, BLOCK)
                         frame = blockEnd
+                        pending.release(audibleFrame(track, timestamp, frame), onNote)
                         continue
                     }
                 }
@@ -167,7 +173,7 @@ class SamplePlayer(context: Context) {
                         gate = if (inst.releaseSeconds == null) Int.MAX_VALUE else noteFrames.toInt(),
                         release = releaseFrames,
                     )
-                    onNote(idx)
+                    pending.add(nextStart, idx)
                     nextIdx++
                     if (nextIdx == midiNotes.size) {
                         if (loop) nextIdx = 0 else scheduling = false
@@ -199,6 +205,7 @@ class SamplePlayer(context: Context) {
                 }
                 track.write(out, 0, BLOCK)
                 frame = blockEnd
+                pending.release(audibleFrame(track, timestamp, frame), onNote)
 
                 if (!scheduling && voices.isEmpty()) break
             }
@@ -206,5 +213,18 @@ class SamplePlayer(context: Context) {
             track.stop()
             track.release()
         }
+    }
+
+    /**
+     * The frame being heard now: the last presentation timestamp carried forward to the present, which
+     * includes output latency. Until the device reports one, the playback head position.
+     */
+    private fun audibleFrame(track: AudioTrack, timestamp: AudioTimestamp, written: Long): Long {
+        val frame = if (track.getTimestamp(timestamp)) {
+            timestamp.framePosition + (System.nanoTime() - timestamp.nanoTime) * SAMPLE_RATE / 1_000_000_000L
+        } else {
+            track.playbackHeadPosition.toLong() and 0xffffffffL
+        }
+        return frame.coerceIn(0L, written)
     }
 }

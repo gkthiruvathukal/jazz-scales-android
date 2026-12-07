@@ -9,7 +9,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [x] Swing presets: Straight 1:1, 5-based 3:2, Triplet 2:1, Dotted 3:1, 7-based 4:3, 9-based 5:4 (timing measured on the emulator and unit-tested)
 - [x] Off-beat accent and down-beat level (active for swung feels)
 - [x] Note highlight stays in sync through pause/resume and loop
-- [ ] Audible-time highlight sync (events currently fire about one buffer early)
+- [x] Audible-time highlight sync: highlights follow the AudioTrack timestamp (still to confirm by ear on a phone)
 - [x] Tempo range and default match the web app: 40–240, default 96
 
 ## 2. Notation

@@ -15,8 +15,7 @@ https://github.com/gkthiruvathukal/jazz-scales-android/releases/tag/v0.1.0 (sign
    Check note release on horns/basses/vibraphone (#1), the octave extremes ±3 per instrument (#2),
    tempo steadiness, and whether the highlight matches what is heard.
 2. Fix what the test finds and ship it as `v0.1.1`. Never reuse or move a published tag.
-3. Then the rest of [TODO.md](TODO.md): the piano's other velocity layers, audible-time highlight
-   sync, theme toggle, adaptive launcher icon (also the Android 12+ system splash), accessibility,
+3. Then the rest of [TODO.md](TODO.md): the piano's other velocity layers and second piano, adaptive launcher icon (also the Android 12+ system splash), accessibility,
    tablet/landscape, R8 release build.
 
 **Working agreements**
@@ -164,8 +163,8 @@ controls out of a settings menu: put them in a tab or leave them out.
 - **Audio** (`SamplePlayer.kt`): Splendid Grand Piano (same source as the web app's smplr
   `SplendidGrandPiano`), mezzo-piano layer, trimmed to 4 s with a 1 s fade. Other pitches are made by
   linear-interpolated resampling of the nearest sample. Note timing comes from the audio sample clock
-  (render thread, 512-frame blocks), not timers, so tempo stays steady. `onNote` fires as each note is
-  scheduled (≈ one buffer ahead of audible), which drives the highlight.
+  (render thread, 512-frame blocks), not timers, so tempo stays steady. `onNote` fires when each note reaches the
+  output (`NoteQueue` against the `AudioTrack` timestamp), which drives the highlight.
 - Samples were fetched from
   `https://smpldsnds.github.io/sfzinstruments-splendid-grand-piano/samples/Mp <Note>.ogg` and converted
   with ffmpeg (`-t 4 -af afade=t=out:st=3:d=1 -ac 1 -ar 44100 -f s16le`). Sharp-named files
@@ -200,7 +199,7 @@ interval patterns verified against the web app (2,548-case parity test), splash 
 plus About, and a tag-driven signed release. Verified in the Pixel 8 emulator and by unit tests; the
 author has not yet listened on a physical phone.
 
-Known gaps: placeholder launcher icon; status-bar clock contrast under edge-to-edge; no theme toggle;
+Known gaps: placeholder launcher icon; status-bar clock contrast under edge-to-edge;
 no accessibility pass; phone portrait only (tablet/landscape unchecked). Open issues: #1 (tune note
 release times by ear) and #2 (octave extremes ±3). The prioritised list is [TODO.md](TODO.md). Reference
 behavior for anything not yet ported lives in `../jazz-patterns/projects/web/README.md` and `src/`.
