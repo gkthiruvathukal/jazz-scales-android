@@ -53,12 +53,8 @@ class SamplePlayer(context: Context) {
     @Volatile var paused: Boolean = false
         private set
 
-    /** The sound to play. Setting it starts loading in the background so the next Play is ready. */
+    /** The sound to play. Call [prepare] after setting it so the next Play starts at once. */
     @Volatile var instrument: Instrument = INSTRUMENTS.first()
-        set(value) {
-            field = value
-            Thread { runCatching { bankFor(value) } }.start()
-        }
 
     private val loader = SampleLoader(context.applicationContext)
     private val banks = object : LinkedHashMap<String, SampleBank>(4, 0.75f, true) {
@@ -66,8 +62,13 @@ class SamplePlayer(context: Context) {
     }
 
     /** Decoded samples for [inst], loading them on first use. Keeps the two most recent in memory. */
-    @Synchronized private fun bankFor(inst: Instrument): SampleBank =
-        banks.getOrPut(inst.id) { loader.load(inst) }
+    @Synchronized private fun bankFor(inst: Instrument, onProgress: (Float) -> Unit = {}): SampleBank =
+        banks.getOrPut(inst.id) { loader.load(inst, onProgress) }
+
+    /** Loads [inst] if needed. Blocks, so call it off the main thread. */
+    fun prepare(inst: Instrument, onProgress: (Float) -> Unit) {
+        bankFor(inst, onProgress)
+    }
 
     private var thread: Thread? = null
     @Volatile private var running = false

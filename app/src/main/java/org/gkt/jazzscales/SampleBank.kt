@@ -19,8 +19,9 @@ class SampleBank(val samples: Map<Int, Sample>, val gain: Float) {
 
 /** Loads the piano (raw PCM) and the other instruments (Ogg Vorbis) from the app's assets. */
 class SampleLoader(private val context: Context) {
-    fun load(instrument: Instrument): SampleBank =
-        if (instrument.isPiano) loadPiano() else loadOgg(instrument)
+    /** [onProgress] gets the fraction decoded, 0 to 1; the piano needs no decoding and reports nothing. */
+    fun load(instrument: Instrument, onProgress: (Float) -> Unit = {}): SampleBank =
+        if (instrument.isPiano) loadPiano() else loadOgg(instrument, onProgress)
 
     private fun loadPiano(): SampleBank {
         val samples = (context.assets.list("piano") ?: emptyArray()).associate { name ->
@@ -32,10 +33,12 @@ class SampleLoader(private val context: Context) {
         return SampleBank(samples, 1f) // the reference level the others are matched to
     }
 
-    private fun loadOgg(instrument: Instrument): SampleBank {
+    private fun loadOgg(instrument: Instrument, onProgress: (Float) -> Unit): SampleBank {
         val dir = "instruments/${instrument.id}"
-        val samples = (context.assets.list(dir) ?: emptyArray()).associate { name ->
+        val names = context.assets.list(dir) ?: emptyArray()
+        val samples = names.withIndex().associate { (i, name) ->
             val (pcm, rate) = decodeOgg("$dir/$name")
+            onProgress((i + 1f) / names.size)
             name.removeSuffix(".ogg").toInt() to Sample(pcm, rate / 44100.0)
         }
         val rms = samples.values.map { s ->

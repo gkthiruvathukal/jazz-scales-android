@@ -30,6 +30,7 @@ import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -63,6 +64,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -151,7 +154,14 @@ fun JazzScalesApp(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) {
     LaunchedEffect(loop) { player.loop = loop }
     LaunchedEffect(octave) { player.transpose = octave * 12 }
     val instrument = INSTRUMENTS.first { it.id == instrumentId }
-    LaunchedEffect(instrument) { player.instrument = instrument }
+    // Both reset when the instrument changes, so a superseded load can't update the new one.
+    var loaded by remember(instrument) { mutableStateOf(false) }
+    var loadProgress by remember(instrument) { mutableFloatStateOf(0f) }
+    LaunchedEffect(instrument) {
+        player.instrument = instrument
+        withContext(Dispatchers.IO) { runCatching { player.prepare(instrument) { loadProgress = it } } }
+        loaded = true
+    }
     val feel = SWING_FEELS.first { it.id == feelId }
     val swung = feel.ratio > 1.0
     LaunchedEffect(feel, accent, downbeat) {
@@ -191,6 +201,7 @@ fun JazzScalesApp(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) {
                         when {
                             playing && paused -> { player.resume(); paused = false }
                             playing -> { player.pause(); paused = true }
+                            !loaded -> {} // the button reads "Loading…"
                             seq != null -> {
                                 playing = true
                                 player.bpm = bpm.toInt()
@@ -203,7 +214,7 @@ fun JazzScalesApp(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) {
                             }
                         }
                     },
-                    text = { Text(if (!playing) "Play" else if (paused) "Resume" else "Pause") },
+                    text = { Text(if (playing) { if (paused) "Resume" else "Pause" } else if (loaded) "Play" else "Loading…") },
                     icon = {},
                 )
             }
@@ -273,6 +284,7 @@ fun JazzScalesApp(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) {
                         instrumentId = picked.id
                         octave = picked.octave // a sensible register for the sound; adjust with the slider
                     }
+                    if (!loaded) LinearProgressIndicator(progress = { loadProgress }, modifier = Modifier.fillMaxWidth())
                     SliderRow("Octave", if (octave > 0) "+$octave" else if (octave < 0) "\u2212${-octave}" else "0") { m ->
                         Slider(
                             value = octave.toFloat(),

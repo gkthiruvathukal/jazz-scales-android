@@ -33,6 +33,9 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [x] Decide the audio engine: pre-rendered samples (FluidR3_GM, CC BY 3.0) over SF2 + synth; kept native-code free
 - [x] General MIDI instruments grouped as Keys & Mallets, Guitar, Bass, Horns & Winds (15 + the piano)
 - [x] Instrument picker UI (Sound tab)
+- [x] Progress bar and "Loading…" on Play while an instrument loads
+- [ ] Review the delay on non-piano instruments (noticed on a Pixel 8); likely first-use decoding, not yet timed
+- [ ] Silent high samples (alto sax, electric and fretless bass, jazz guitar, muted trumpet, trombone): notes drop out at raised octaves (see #2)
 - [ ] Two pianos, as in the web app: GM Acoustic Grand Piano and Grand Piano (Salamander); there is only one "Grand Piano" now
 - [x] Per-instrument default octave (e.g. basses −2, low horns −1)
 - [x] Octave control, −3 to +3, playback only (Sound tab)
