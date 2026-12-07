@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -40,11 +41,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.delay
 
 const val COPYRIGHT = "© 2026 George K. Thiruvathukal"
+private const val REPOSITORY_URL = "https://github.com/gkthiruvathukal/jazz-scales-android"
+private const val SPONSOR_URL = "https://github.com/sponsors/gkthiruvathukal"
+private const val LOYOLA_URL = "https://loyolauniversitychicago3.my.site.com/ascendportal/s/give?dsgt=CSFUND&appeal=26Y02"
 private const val TITLE = "Jazz Scales Practice ∀"
 private const val TAGLINE = "See it. Hear it. In every key."
 
@@ -177,6 +182,15 @@ fun AboutDialog(onDismiss: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Developer preview $version", style = MaterialTheme.typography.titleSmall)
                 Spacer(Modifier.height(10.dp))
+                Text("Jazz Scales Practice is free for anyone: students, teachers and musicians at any institution, " +
+                    "anywhere in the world. There is no cost, no account and no catch.", style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(8.dp))
+                Text("If this app helps your practice, please consider acknowledging the work when you share or reference it, " +
+                    "and tell other musicians who might benefit.", style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(8.dp))
+                Text("We have no plans to monetize this project for profit. If you'd like to support its development " +
+                    "and the research behind it, donations are warmly welcome.", style = MaterialTheme.typography.bodyMedium)
+                Spacer(Modifier.height(10.dp))
                 Text("Created by George K. Thiruvathukal", style = MaterialTheme.typography.bodyMedium)
                 Text(COPYRIGHT, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(10.dp))
@@ -186,7 +200,32 @@ fun AboutDialog(onDismiss: () -> Unit) {
                 Text("Bravura music font (SIL OFL 1.1); piano samples from the Splendid Grand Piano (public domain); " +
                     "other instruments from the FluidR3_GM soundfont (CC BY 3.0). Full credits are in NOTICE.md in the source repository.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(14.dp))
+                Text("Links", style = MaterialTheme.typography.titleSmall)
+                Link("Source code", REPOSITORY_URL)
+                Link("Releases", "$REPOSITORY_URL/releases")
+                Link("Software & Systems Laboratory", "https://ssl.cs.luc.edu")
+                Spacer(Modifier.height(14.dp))
+                Text("Support this work", style = MaterialTheme.typography.titleSmall)
+                SupportCode("Sponsor on GitHub", SPONSOR_URL, R.drawable.qr_sponsor)
+                SupportCode("Give to Loyola Computer Science", LOYOLA_URL, R.drawable.qr_loyola)
             }
         },
     )
+}
+
+/** Opens in the browser; the app itself has no network access. */
+@Composable
+private fun Link(label: String, url: String) {
+    val uriHandler = LocalUriHandler.current
+    TextButton(onClick = { runCatching { uriHandler.openUri(url) } }, contentPadding = PaddingValues(0.dp)) { Text(label) }
+}
+
+/** A link with its QR code below, for someone else to scan from this screen. */
+@Composable
+private fun SupportCode(label: String, url: String, code: Int) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Link(label, url)
+        Image(painterResource(code), contentDescription = "QR code: $label", modifier = Modifier.size(140.dp))
+    }
 }
