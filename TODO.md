@@ -10,7 +10,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [x] Off-beat accent and down-beat level (active for swung feels)
 - [x] Note highlight stays in sync through pause/resume and loop
 - [ ] Audible-time highlight sync (events currently fire about one buffer early)
-- [ ] Tempo range and default to match the web app: 40–240, default 96 (now 40–200, default 100)
+- [x] Tempo range and default match the web app: 40–240, default 96
 
 ## 2. Notation
 - [x] ~~Key signatures~~ Decided against: the web app and print book write an accidental on every sharp/flat note, and most of the 26 scales are not diatonic

@@ -97,7 +97,7 @@ fun JazzScalesApp() {
     var patternId by remember {
         mutableStateOf(prefs.getString("pattern", null)?.takeIf { id -> INTERVAL_PATTERNS.any { it.id == id } } ?: "steps")
     }
-    var bpm by remember { mutableFloatStateOf(prefs.getFloat("bpm", 100f).coerceIn(40f, 200f)) }
+    var bpm by remember { mutableFloatStateOf(prefs.getFloat("bpm", 96f).coerceIn(40f, 240f)) }
     var loop by remember { mutableStateOf(prefs.getBoolean("loop", true)) }
     var lines by remember { mutableIntStateOf(prefs.getInt("lines", 2).coerceIn(1, 2)) }
     var feelId by remember {
@@ -226,7 +226,7 @@ fun JazzScalesApp() {
                     Slider(
                         value = bpm,
                         onValueChange = { bpm = it; player.bpm = it.toInt() },
-                        valueRange = 40f..200f,
+                        valueRange = 40f..240f,
                         modifier = m,
                     )
                 }

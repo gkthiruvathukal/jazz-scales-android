@@ -32,7 +32,7 @@ class SamplePlayer(context: Context) {
         val done get() = finished || pos >= data.size - 1
     }
 
-    @Volatile var bpm: Int = 100
+    @Volatile var bpm: Int = 96
     @Volatile var loop: Boolean = true
 
     /**
