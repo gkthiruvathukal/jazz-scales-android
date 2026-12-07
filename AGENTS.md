@@ -34,7 +34,7 @@ https://github.com/gkthiruvathukal/jazz-scales-android/releases/tag/v0.1.0 (sign
 author), and as the four repository secrets listed under Releasing. Never commit them or print the
 passwords. Losing the keystore means installed copies can't be updated.
 
-**Two paths, one project**: `/Volumes/Work/android-mva` and `/Users/gthiruvathukal/Work/android-mva`.
+**Two paths, one project**: `/Volumes/Work/jazz-scales-android` and `/Users/gthiruvathukal/Work/jazz-scales-android`.
 Use the first. The Gradle/emulator environment variables below must be exported in every shell
 (each tool call starts a fresh shell; the plain `./gradlew` fails with "Unable to locate a Java Runtime").
 
