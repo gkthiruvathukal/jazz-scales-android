@@ -22,6 +22,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -167,8 +171,9 @@ private fun Bullet(text: String) {
 }
 
 /** Credits and copyright, opened from the top bar. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AboutDialog(onDismiss: () -> Unit) {
+fun AboutDialog(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val version = remember {
         runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""
@@ -181,6 +186,17 @@ fun AboutDialog(onDismiss: () -> Unit) {
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text("Developer preview $version", style = MaterialTheme.typography.titleSmall)
+                Spacer(Modifier.height(10.dp))
+                Text("Appearance", style = MaterialTheme.typography.labelLarge)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+                    ThemeMode.entries.forEachIndexed { i, option ->
+                        SegmentedButton(
+                            selected = option == themeMode,
+                            onClick = { onThemeMode(option) },
+                            shape = SegmentedButtonDefaults.itemShape(i, ThemeMode.entries.size),
+                        ) { Text(option.label, maxLines = 1) }
+                    }
+                }
                 Spacer(Modifier.height(10.dp))
                 Text("Jazz Scales Practice is free for anyone: students, teachers and musicians at any institution, " +
                     "anywhere in the world. There is no cost, no account and no catch.", style = MaterialTheme.typography.bodyMedium)

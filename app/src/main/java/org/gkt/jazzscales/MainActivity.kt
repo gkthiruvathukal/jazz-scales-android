@@ -1,9 +1,11 @@
 package org.gkt.jazzscales
 
 import android.content.Context
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.layout.Arrangement
@@ -63,13 +65,30 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent { JazzScalesTheme { IntroGate { JazzScalesApp() } } }
+        val prefs = getSharedPreferences("settings", Context.MODE_PRIVATE)
+        setContent {
+            var themeMode by remember { mutableStateOf(ThemeMode.fromName(prefs.getString("theme", null))) }
+            val dark = themeMode.isDark(isSystemInDarkTheme())
+            // Status and navigation bar icons must follow the app's theme, not the device's.
+            DisposableEffect(dark) {
+                val bars = if (dark) SystemBarStyle.dark(Color.TRANSPARENT) else SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+                enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
+                onDispose {}
+            }
+            JazzScalesTheme(dark) {
+                IntroGate {
+                    JazzScalesApp(themeMode) {
+                        themeMode = it
+                        prefs.edit().putString("theme", it.name).apply()
+                    }
+                }
+            }
+        }
     }
 }
 
 @Composable
-fun JazzScalesTheme(content: @Composable () -> Unit) {
-    val dark = isSystemInDarkTheme()
+fun JazzScalesTheme(dark: Boolean, content: @Composable () -> Unit) {
     val context = LocalContext.current
     val colors = when {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
@@ -82,7 +101,7 @@ fun JazzScalesTheme(content: @Composable () -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun JazzScalesApp() {
+fun JazzScalesApp(themeMode: ThemeMode, onThemeMode: (ThemeMode) -> Unit) {
     val context = LocalContext.current
     val data = remember { ScaleData.load(context) }
     val player = remember { SamplePlayer(context) }
@@ -146,7 +165,7 @@ fun JazzScalesApp() {
     }
 
     var showAbout by remember { mutableStateOf(false) }
-    if (showAbout) AboutDialog { showAbout = false }
+    if (showAbout) AboutDialog(themeMode, onThemeMode) { showAbout = false }
 
     Scaffold(
         topBar = {
