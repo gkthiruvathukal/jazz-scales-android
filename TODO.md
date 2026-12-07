@@ -40,7 +40,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [x] Per-instrument default octave (e.g. basses −2, low horns −1)
 - [x] Octave control, −3 to +3, playback only (Sound tab)
 - [ ] Piano: all four velocity layers, and the sharp-named samples that failed to download
-- [x] Keep the APK size reasonable (debug APK is now ~27 MB; the samples are 7.6 MB of that)
+- [x] Keep the APK size reasonable (debug APK is now ~28 MB)
 
 ## 5. Interval patterns
 - [x] Verify Seconds … Sevenths sequences note-for-note against the web app
@@ -51,7 +51,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [ ] Accessibility: content descriptions or a text alternative for the staff; TalkBack pass
 - [ ] Tablet and landscape layouts
 - [ ] Audio focus handling; optional background playback with a media notification
-- [ ] Test v0.1.0 on a physical Pixel 8 (so far only the emulator), including audio latency; settles issues #1 and #2
+- [ ] Full listening test of v0.1.1 on a physical Pixel 8 (v0.1.0 had a first try), including audio latency; settles issues #1 and #2
 
 ## 7. Release
 - [x] Tag-triggered release workflow with a signed APK and tag-derived versions

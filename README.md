@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A native Android app for practicing jazz scales. Pick a key and a scale, see it in standard
-notation, and hear it played back on a piano while the current note lights up.
+notation, and hear it played back on a piano, guitar, bass or horn while the current note lights up.
 
 It is the Android counterpart of the [Jazz Scales web app](https://jazz-scales.gkt.sh/), which
 grew out of the [jazz-patterns](https://github.com/gkthiruvathukal/jazz-patterns) project: scale
@@ -16,29 +16,30 @@ The app is free for anyone to use. It has no accounts, no ads, no analytics and 
 
 > **Status: developer preview.** This is an early, unfinished version for testing. You use it at
 > your own risk, and there is no guarantee of future support. The app asks you to acknowledge this
-> the first time you open it. It works in the emulator; testing on a physical phone is still
-> to come. See [TODO.md](TODO.md) for what is missing.
+> the first time you open it. It has had a first try on a Pixel 8; most checking so far is in
+> the emulator. See [TODO.md](TODO.md) for what is missing.
 
 ## What it does today
 
-- **26 scales in 14 keys**, using the same data as the web app and the printed book, with the
+- **26 scales in 14 keys**, grouped by family in the scale menu, using the same data as the web app and the printed book, with the
   matching chord symbol (Cmaj7, Cm7b5, C7alt ...) shown at the top.
 - **Notation** drawn on a Compose Canvas with the [Bravura](https://github.com/steinbergmedia/bravura)
   music font (SMuFL). One or two staff lines, accidentals shown as Auto, Sharps or Flats, and no
   notation library.
 - **17 instruments** in four groups (Keys & Mallets, Guitar, Bass, Horns & Winds) with a sensible
   default register for each and an octave control from -3 to +3, all bundled so it works offline.
+  Two grand pianos are included. A progress bar shows while an instrument is being decompressed.
   Sample-accurate timing keeps the tempo steady. Play, pause, resume, stop and loop.
 - **Swing feels** after Ethan Iverson's "Take a Swing at It": Straight 1:1, 5-based 3:2, Triplet 2:1,
   Dotted 3:1, 7-based 4:3 and 9-based 5:4, with an off-beat accent and a down-beat level.
 - **Interval patterns**: Steps, Seconds, Thirds through Sevenths, as looping two-measure phrases
   built from the scale's own tones.
-- **Note highlight** that follows playback, plus an adjustable tempo.
+- **Note highlight** that follows playback, plus a tempo from 40 to 240 BPM (default 96).
 - **Developer-preview splash and acknowledgment**: a splash screen, then a first-launch screen where
   you accept the use-at-your-own-risk, no-guaranteed-support terms (asked once). An About dialog
-  shows the version, the copyright and the credits.
+  shows the version, the copyright, the credits, links and ways to support the work.
 - **Your settings are remembered** between launches.
-- **Material 3 with dynamic color**, following the system light or dark theme.
+- **Material 3 with dynamic color**. The **Theme** button chooses System, Light or Dark.
 
 ## Screenshots
 
@@ -48,7 +49,7 @@ From the Pixel 8 emulator. Each step is explained in the [feature walkthrough](d
   <tr>
     <td align="center"><img src="docs/screenshots/01-splash.png" width="220" alt="Splash"><br><sub>Splash</sub></td>
     <td align="center"><img src="docs/screenshots/02-developer-preview.png" width="220" alt="Developer preview terms"><br><sub>Developer preview terms</sub></td>
-    <td align="center"><img src="docs/screenshots/03-main.png" width="220" alt="C major, 100 BPM, Grand Piano"><br><sub>C major, 100 BPM, Grand Piano</sub></td>
+    <td align="center"><img src="docs/screenshots/03-main.png" width="220" alt="C major, 96 BPM, Grand Piano"><br><sub>C major, 96 BPM, Grand Piano</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/04-key-menu.png" width="220" alt="Pick a key"><br><sub>Pick a key</sub></td>
@@ -58,10 +59,10 @@ From the Pixel 8 emulator. Each step is explained in the [feature walkthrough](d
   <tr>
     <td align="center"><img src="docs/screenshots/07-scale-dorian.png" width="220" alt="E♭ Dorian"><br><sub>E♭ Dorian</sub></td>
     <td align="center"><img src="docs/screenshots/08-scale-melodic-minor.png" width="220" alt="E♭ Melodic Minor"><br><sub>E♭ Melodic Minor</sub></td>
-    <td align="center"><img src="docs/screenshots/09-tempo-slow.png" width="220" alt="Slow: 59 BPM"><br><sub>Slow: 59 BPM</sub></td>
+    <td align="center"><img src="docs/screenshots/09-tempo-slow.png" width="220" alt="Slow: 58 BPM"><br><sub>Slow: 58 BPM</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/10-tempo-fast.png" width="220" alt="Fast: 150 BPM"><br><sub>Fast: 150 BPM</sub></td>
+    <td align="center"><img src="docs/screenshots/10-tempo-fast.png" width="220" alt="Fast: 149 BPM"><br><sub>Fast: 149 BPM</sub></td>
     <td align="center"><img src="docs/screenshots/11-instrument-menu.png" width="220" alt="Pick an instrument"><br><sub>Pick an instrument</sub></td>
     <td align="center"><img src="docs/screenshots/12-instrument-vibraphone.png" width="220" alt="Vibraphone"><br><sub>Vibraphone</sub></td>
   </tr>
@@ -72,13 +73,16 @@ From the Pixel 8 emulator. Each step is explained in the [feature walkthrough](d
   </tr>
   <tr>
     <td align="center"><img src="docs/screenshots/16-notation-one-staff-line.png" width="220" alt="One staff line"><br><sub>One staff line</sub></td>
+    <td align="center"><img src="docs/screenshots/17-dark-theme.png" width="220" alt="Dark theme"><br><sub>Dark theme</sub></td>
+    <td align="center"><img src="docs/screenshots/18-about.png" width="220" alt="About"><br><sub>About</sub></td>
   </tr>
 </table>
 
 ## Install a preview build
 
 Preview builds are published as GitHub pre-releases on the
-[Releases page](https://github.com/gkthiruvathukal/jazz-scales-android/releases). Each release has
+[Releases page](https://github.com/gkthiruvathukal/jazz-scales-android/releases). The screenshots and feature list above describe the current source; **v0.1.0 is older** and lacks
+the theme choice, grouped scales, second piano and loading bar, among other changes. Each release has
 two files, for example `jazz-scales-v0.1.0.apk` and `jazz-scales-v0.1.0.apk.sha256`.
 
 You need an Android 8.0 (API 26) or newer phone. You do **not** need a computer, USB debugging or
@@ -178,6 +182,9 @@ local builds still work. Details for contributors are in [AGENTS.md](AGENTS.md).
 | `SamplePlayer.kt` | Sampler and sequencer on `AudioTrack`: swing, pause, note release |
 | `Instruments.kt`, `SampleBank.kt` | The 17 instruments, and loading their samples |
 | `Swing.kt` | Swing timing and velocity (plain Kotlin, unit-tested) |
+| `NoteQueue.kt` | Holds each note's highlight until the note is heard |
+| `ScaleGroups.kt` | Scale families for the scale menu |
+| `ThemeMode.kt` | The System / Light / Dark choice |
 | `Staff.kt` | Notation renderer on a Compose Canvas |
 | `MainActivity.kt` | Material 3 UI |
 | `Intro.kt` | Splash, developer-preview acknowledgment gate, About dialog |

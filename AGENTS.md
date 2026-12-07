@@ -4,28 +4,36 @@ Native Android rebuild of the web app in `../jazz-patterns/projects/web` (TypeSc
 Goal: a good Material 3 Android app that follows platform guidelines, not a WebView wrapper.
 iOS may follow later; keep music logic in plain Kotlin so it can be shared.
 
-## Resume here (state as of 2026-11-29)
+## Resume here (state as of 2026-12-06)
 
 **v0.1.0, a developer pre-release, is published**:
 https://github.com/gkthiruvathukal/jazz-scales-android/releases/tag/v0.1.0 (signed APK + `.sha256`).
-`main` is at that commit, CI is green, and the working tree was clean after it.
+`main` is well ahead of it and **unreleased**: grouped scale menu, tempo 40-240, theme choice, fuller
+About dialog, audible-time highlight, second grand piano, loading progress bar, silent-sample fix.
 
-**Next up** (the author deferred it earlier, and it settles open issues #1 and #2):
-1. Install v0.1.0 on the author's Pixel 8 (steps in the README, no USB debugging needed) and listen.
-   Check note release on horns/basses/vibraphone (#1), the octave extremes ±3 per instrument (#2),
-   tempo steadiness, and whether the highlight matches what is heard.
-2. Fix what the test finds and ship it as `v0.1.1`. Never reuse or move a published tag.
-3. Then the rest of [TODO.md](TODO.md): the piano's other velocity layers adaptive launcher icon (also the Android 12+ system splash), accessibility,
-   tablet/landscape, R8 release build.
+The author has tried v0.1.0 on a Pixel 8 and noticed a delay on the non-piano instruments. The likely
+cause is first-use decoding (not timed). The author chose **not** to cache decoded audio for now, as
+long as users can see that loading is happening.
+
+**Next up**
+1. Release `v0.1.1` once the author agrees, so the Pixel 8 test covers the new work. Never reuse or
+   move a published tag.
+2. By ear on the phone: note release (#1), octave extremes ±3 (#2, including the pitch-shifted high
+   notes), highlight sync, the loading delay, and the new Acoustic Grand Piano.
+3. Then [TODO.md](TODO.md): adaptive launcher icon (also the Android 12+ system splash), status-bar
+   contrast, accessibility, tablet/landscape, the piano's other velocity layers, R8 release build.
 
 **Working agreements**
 - **No `Co-Authored-By` or any Claude attribution** in commits, PR bodies or files (the author
   dislikes it). Write plain commit messages.
-- Ask before committing or pushing work that wasn't requested, and before anything outward-facing
-  (repo secrets, tags, releases, issues).
+- Make each fix its own clear commit; pushing requested work to `main` is fine. Ask before committing
+  work that wasn't requested, and before tags, releases, issues or repo secrets.
+- Say briefly what you are doing before longer steps, and bound every wait loop. Long silent commands
+  read as being stuck.
 - Verify UI work in the emulator (screenshots); say plainly what is verified and what isn't. Audio
   quality can't be judged on the emulator, only by ear on a phone.
-- Keep new controls out of a settings screen: tabs or nothing.
+- Keep new controls out of a settings screen: on the main screen, in the top bar or a tab, or nothing.
+  Don't tuck controls into the About dialog.
 - Don't run `git stash` or other state-changing git commands "to look around".
 
 **Credentials.** The release signing key lives only on the author's Mac, in
@@ -44,6 +52,8 @@ Use the first. The Gradle/emulator environment variables below must be exported 
   `LocalContext.current as Activity`.
 - The emulator needs a second or two to render after a tap; take screenshots after a short wait.
 - aapt prints harmless `ResourceType` warnings for the placeholder launcher icon.
+- An interrupted command may have partly run: check `git status` before going on.
+- CI cancels an older run when a newer push arrives; "cancelled" there is not a failure.
 
 ## Stack
 
@@ -69,7 +79,7 @@ export PATH=$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH
 ## Build, run, sideload
 
 ```bash
-./gradlew assembleDebug                      # -> app/build/outputs/apk/debug/app-debug.apk (~20 MB)
+./gradlew assembleDebug                      # -> app/build/outputs/apk/debug/app-debug.apk (~28 MB)
 emulator -avd pixel8 &                       # Pixel 8 AVD, Android 15
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n org.gkt.jazzscales/.MainActivity
@@ -101,11 +111,15 @@ app/src/main/java/org/gkt/jazzscales/
   Instruments.kt   instrument list (groups, default octaves, release), release and loudness math
   SampleBank.kt    loads the piano (raw PCM) and the other instruments (Ogg Vorbis, decoded with MediaCodec)
   Staff.kt         Compose Canvas notation renderer (see below)
+  NoteQueue.kt     delays each highlight until its note is heard (plain Kotlin, unit-tested)
+  ScaleGroups.kt   scale families for the grouped scale menu (mirrors SCALE_GROUPS in main.ts)
+  ThemeMode.kt     System / Light / Dark choice
   Swing.kt         swing timing and velocity (plain Kotlin, unit-tested)
   Intro.kt         splash, first-launch developer-preview acknowledgment gate, About dialog
   MainActivity.kt  Material 3 UI (see Screen layout); wraps the app in IntroGate
 app/src/main/res/drawable-nodpi/logo.png   splash/About logo (the web app's ii-V-I icon; placeholder)
-app/src/test/java/...  SwingTest, SequenceParityTest, InstrumentsTest; resources/sequence-fixtures.json
+app/src/main/res/drawable/qr_*.xml         QR codes for About, converted from the web app's SVGs
+app/src/test/java/...  SwingTest, SequenceParityTest, InstrumentsTest, ScaleGroupsTest, NoteQueueTest; resources/sequence-fixtures.json
 tools/             gen-sequence-fixtures.mjs, extract-gm-samples.mjs, setup-env.sh, run-emulator.sh
 .github/workflows/ build.yml (every push/PR), release.yml (tags only)
 app/src/main/assets/
@@ -120,12 +134,15 @@ app/src/main/assets/
 One screen that fits a phone without scrolling. The chord symbol is the top-bar title. Always visible:
 Key and Scale, an Intervals slider (Steps to Sevenths), the staff, and Tempo with the Loop switch;
 Play/Pause/Resume and Stop float bottom-right. Controls with sensible defaults live in three tabs, not
-a settings screen: **Sound** (instrument picker, octave), **Feel** (swing preset, off-beat
+a settings screen: **Sound** (instrument picker with a loading progress bar, octave), **Feel** (swing preset, off-beat
 accent, down-beat level) and **Notation** (Accidentals, Staff lines). Octave is playback-only
 (`SamplePlayer.transpose`); the printed notes never change.
-The top bar also has an **About** button (version, copyright, credits).
+The top bar also has **Theme** (System / Light / Dark, saved as `theme` in SharedPreferences
+`settings`; system bar icons follow it) and **About** (version, description, copyright, credits,
+links, support QR codes). The Scale and Instrument menus have group headings (`GroupedDropdown`).
+While an instrument loads, Play reads "Loading…" and ignores taps.
 Each slider is a `SliderRow` with its label and value on the left so it takes one row. Keep new
-controls out of a settings menu: put them in a tab or leave them out.
+controls out of a settings menu (see Working agreements).
 
 ## Key design decisions
 
@@ -145,15 +162,17 @@ controls out of a settings menu: put them in a tab or leave them out.
   scales with width. Eighths are deliberately unbeamed: each note has its own stem and SMuFL flag, stem up below the middle line (B4 = step 34) and down on or above it, 3.5 spaces long (extended to reach the middle line). The canvas is cropped to the drawn extent (`staffExtent`), so keep it in sync with the drawing code. A setting picks 1 or 2 staff lines (default 2: one measure per line, 34 staff spaces wide so the notation is larger and accidentals have room; 1 line is two measures in 44 spaces and gets crowded with many accidentals). The clef repeats on each line; the time signature appears only on the first.
   Staff step numbering: C4 = 28, bottom line E4 = 30.
 - **Swing** (`Swing.kt`, plain Kotlin, unit-tested): eighths play in beat pairs, down-beat first. The off-beat lands at `ratio/(ratio+1)` of the beat; the accent adds velocity to the off-beat and the down-beat level sets the other, both only when swung (as in `player.ts`). Velocity scales the single piano layer's gain. Settings are read per note, so they change live. Run `./gradlew testDebugUnitTest`.
-- **Instruments**: 17 sounds in four groups, mirroring the web app (`Instruments.kt`). The piano is the
-  bundled Splendid Grand Piano; the other 16 are FluidR3_GM samples (CC BY 3.0, credited in `NOTICE.md`)
+- **Instruments**: 17 sounds in four groups, mirroring the web app (`Instruments.kt`). The default is the
+  bundled Splendid Grand Piano (raw PCM; the web app labels the same set "Salamander"). The other 16,
+  including the Acoustic Grand Piano, are FluidR3_GM samples (CC BY 3.0, credited in `NOTICE.md`)
   extracted by `tools/extract-gm-samples.mjs` as 25 unmodified Ogg Vorbis files each (every third semitone,
-  A1 to A7, 7.6 MB in all). Picking an instrument applies its default octave (basses -2, trombone and tenor
-  sax -1). Non-piano notes end at their duration with a short release so horns and basses stay articulate
-  (the piano rings out as before). Each instrument's loudness is matched to the piano's RMS (the FluidR3
-  samples are about 5-9x quieter) with a peak ceiling so boosting never clips. Only the two most recent
-  instruments stay decoded in memory. If you change the instrument list, update the script, the list, and
-  `InstrumentsTest`.
+  A1 to A7, 8.1 MB in all). Picking an instrument applies its default octave (basses -2, trombone and tenor
+  sax -1). Notes end at their duration with a short release so horns and basses stay articulate; both grand
+  pianos ring out. Each instrument's loudness is matched to the Splendid piano's RMS (the FluidR3 samples
+  are about 5-9x quieter) with a peak ceiling so boosting never clips. Some high recordings are digital
+  silence and are skipped (`isSilent`). Ogg files are decoded on first use (`SamplePlayer.prepare`, with
+  progress), and only the two most recent instruments stay in memory. If you change the instrument list,
+  update the script, the list, and `InstrumentsTest`.
 - **Preview gate** (`Intro.kt`): `IntroGate` shows a ~2.2 s splash (`SPLASH_MILLIS`, tap to skip), then
   the acknowledgment screen until the user ticks the box and continues; acceptance is stored in
   SharedPreferences `legal` (`accepted_terms` >= `TERMS_VERSION`; bump the constant to re-prompt
@@ -195,9 +214,9 @@ if it is lost, installed copies can't be updated (users would have to uninstall 
 
 Feature-complete for a first preview: notation (1 or 2 staff lines, Auto/Sharps/Flats), 17 instruments
 with octave control, swing feels with accent and down-beat, pause/resume/stop/loop, saved settings,
-interval patterns verified against the web app (2,548-case parity test), splash plus acknowledgment
-plus About, and a tag-driven signed release. Verified in the Pixel 8 emulator and by unit tests; the
-author has not yet listened on a physical phone.
+interval patterns verified against the web app (2,548-case parity test), grouped scale menu, theme
+choice, splash plus acknowledgment plus About, and a tag-driven signed release. Verified in the Pixel 8 emulator and by unit tests. On a
+physical Pixel 8, only v0.1.0 has been tried.
 
 Known gaps: placeholder launcher icon; status-bar clock contrast under edge-to-edge;
 no accessibility pass; phone portrait only (tablet/landscape unchecked). Open issues: #1 (tune note
@@ -207,4 +226,4 @@ behavior for anything not yet ported lives in `../jazz-patterns/projects/web/REA
 ## License
 
 MIT (see `LICENSE`). Bundled third-party assets (Bravura font under SIL OFL 1.1, public-domain piano
-samples) are listed in `NOTICE.md`; keep `Bravura-OFL.txt` next to `Bravura.otf`.
+samples, FluidR3_GM samples under CC BY 3.0) are listed in `NOTICE.md`; keep `Bravura-OFL.txt` next to `Bravura.otf`.
