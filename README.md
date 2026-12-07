@@ -41,6 +41,24 @@ The app is free for anyone to use. It has no accounts, no ads, no analytics and 
 - **Your settings are remembered** between launches.
 - **Material 3 with dynamic color**. The **Theme** button chooses System, Light or Dark.
 
+## How it behaves
+
+- **Loading a sound.** All sounds come with the app, so nothing is downloaded. Most are stored
+  compressed and are unpacked when you pick them: a progress bar appears under the instrument picker
+  and the Play button reads **Loading…** until the sound is ready. The app keeps the two most recently
+  used sounds in memory, so switching between those is immediate and returning to an older one loads
+  it again. Grand Piano (Splendid) is not compressed and is ready almost at once.
+- **Changing things while it plays.** A new key, scale, interval pattern or instrument stops playback;
+  press Play again. Tempo, loop, octave, swing feel, accent and down-beat level change as it plays.
+- **Pause and Stop.** Pause keeps your place and Resume continues from it. Stop starts over.
+- **Highlight.** The highlighted note is timed to the audio output, not to when the app prepares it.
+- **Sound versus notation.** Octave changes only what you hear. Accidentals and staff lines change only
+  what you see. Picking an instrument sets a suitable octave for it, which you can then adjust.
+- **Very high notes.** Where an instrument has no recording that high, the nearest one is pitched up,
+  so the note still sounds, though less naturally.
+- **Theme.** **System** follows your phone's light or dark setting. Your choice is remembered.
+- **Links.** Links in the About dialog open in your browser. The app itself has no network access.
+
 ## Screenshots
 
 From the Pixel 8 emulator. Each step is explained in the [feature walkthrough](docs/screenshots/features.md).
@@ -75,6 +93,11 @@ From the Pixel 8 emulator. Each step is explained in the [feature walkthrough](d
     <td align="center"><img src="docs/screenshots/16-notation-one-staff-line.png" width="220" alt="One staff line"><br><sub>One staff line</sub></td>
     <td align="center"><img src="docs/screenshots/17-dark-theme.png" width="220" alt="Dark theme"><br><sub>Dark theme</sub></td>
     <td align="center"><img src="docs/screenshots/18-about.png" width="220" alt="About"><br><sub>About</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/19-theme-menu.png" width="220" alt="Choose a theme"><br><sub>Choose a theme</sub></td>
+    <td align="center"><img src="docs/screenshots/20-loading.png" width="220" alt="Loading an instrument"><br><sub>Loading an instrument</sub></td>
+    <td align="center"><img src="docs/screenshots/21-about-support.png" width="220" alt="Links and support"><br><sub>Links and support</sub></td>
   </tr>
 </table>
 

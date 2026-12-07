@@ -60,3 +60,14 @@ The Theme button at the top left chooses System, Light or Dark. The choice is re
 
 **18 – About** (`18-about.png`)
 Version, project description, copyright and credits. Scroll down for links to the source code and releases, and for ways to support the work, with QR codes.
+
+## Theme menu, loading and support
+
+**19 – Theme menu** (`19-theme-menu.png`)
+System follows the phone's setting; Light and Dark override it.
+
+**20 – Loading an instrument** (`20-loading.png`)
+Just after picking Nylon Guitar. The progress bar under the picker fills as the sound is unpacked, and the Play button reads "Loading…" and does nothing until it is ready. This happens again if you return to a sound after using two others.
+
+**21 – Links and support** (`21-about-support.png`)
+The lower part of the About dialog: links to the source code, releases and the Software & Systems Laboratory, and two ways to support the work, each with a QR code someone else can scan from your screen.
