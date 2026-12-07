@@ -55,7 +55,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 
 ## 7. Release
 - [x] Tag-triggered release workflow with a signed APK and tag-derived versions
-- [x] Signing keystore generated (`~/.jazz-scales-signing/`, back it up), secrets set, v0.1.0 published
+- [x] Signing keystore generated (`~/.jazz-scales-signing/`, back it up), secrets set, v0.1.0 and v0.1.1 published
 - [ ] R8-minified release build
 - [ ] Play Store listing: icon, screenshots, privacy statement (the app has no accounts and no network)
 - [x] CI build (GitHub Actions): build.yml on every push/PR, release.yml on tags

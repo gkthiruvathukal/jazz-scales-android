@@ -6,18 +6,19 @@ iOS may follow later; keep music logic in plain Kotlin so it can be shared.
 
 ## Resume here (state as of 2026-12-06)
 
-**v0.1.0, a developer pre-release, is published**:
-https://github.com/gkthiruvathukal/jazz-scales-android/releases/tag/v0.1.0 (signed APK + `.sha256`).
-`main` is well ahead of it and **unreleased**: grouped scale menu, tempo 40-240, theme choice, fuller
-About dialog, audible-time highlight, second grand piano, loading progress bar, silent-sample fix.
+**v0.1.1, a developer pre-release, is published** (2026-12-06):
+https://github.com/gkthiruvathukal/jazz-scales-android/releases/tag/v0.1.1 (signed APK + `.sha256`).
+Since v0.1.0: grouped scale menu, tempo 40-240, theme choice, fuller About dialog, audible-time
+highlight, second grand piano, loading progress bar, silent-sample fix. The published APK's checksum,
+version and signing certificate were checked; it has not been run on a device.
 
 The author has tried v0.1.0 on a Pixel 8 and noticed a delay on the non-piano instruments. The likely
 cause is first-use decoding (not timed). The author chose **not** to cache decoded audio for now, as
 long as users can see that loading is happening.
 
 **Next up**
-1. Release `v0.1.1` once the author agrees, so the Pixel 8 test covers the new work. Never reuse or
-   move a published tag.
+1. The author installs v0.1.1 on the Pixel 8. Fixes ship as `v0.1.2`; never reuse or move a
+   published tag.
 2. By ear on the phone: note release (#1), octave extremes ±3 (#2, including the pitch-shifted high
    notes), highlight sync, the loading delay, and the new Acoustic Grand Piano.
 3. Then [TODO.md](TODO.md): adaptive launcher icon (also the Android 12+ system splash), status-bar
@@ -216,7 +217,7 @@ Feature-complete for a first preview: notation (1 or 2 staff lines, Auto/Sharps/
 with octave control, swing feels with accent and down-beat, pause/resume/stop/loop, saved settings,
 interval patterns verified against the web app (2,548-case parity test), grouped scale menu, theme
 choice, splash plus acknowledgment plus About, and a tag-driven signed release. Verified in the Pixel 8 emulator and by unit tests. On a
-physical Pixel 8, only v0.1.0 has been tried.
+physical Pixel 8, only v0.1.0 has been tried so far.
 
 Known gaps: placeholder launcher icon; status-bar clock contrast under edge-to-edge;
 no accessibility pass; phone portrait only (tablet/landscape unchecked). Open issues: #1 (tune note
