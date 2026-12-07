@@ -199,28 +199,20 @@ local builds still work. Details for contributors are in [AGENTS.md](AGENTS.md).
 ## How it is put together
 
 ```mermaid
-flowchart TB
-    data[("Scales and chords<br>from jazz-patterns")]
-    sounds[("17 instruments<br>bundled samples")]
+flowchart LR
+    screen["<b>Screen</b><br>your choices"]
+    data[("Scales and chords")]
+    logic["<b>Music logic</b><br>builds the phrase"]
+    sounds[("Instrument<br>samples")]
+    player["<b>Player</b><br>you hear it"]
+    notation["<b>Notation</b><br>you see it"]
 
-    subgraph app["Jazz Scales app"]
-        screen["Screen<br>key, scale, pattern, tempo, sound"]
-        logic["Music logic<br>builds the 16-note phrase"]
-        notation["Notation<br>draws the staff"]
-        player["Player<br>times, mixes and plays the notes"]
-    end
-
-    you((You))
-
-    you -- "choose and press Play" --> screen
+    screen --> logic
     data --> logic
-    screen -- "key, scale, pattern" --> logic
     logic --> notation
     logic --> player
     sounds --> player
     player -- "note now heard" --> notation
-    notation -- "see it" --> you
-    player -- "hear it" --> you
 ```
 
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the detailed models: components and data flow, the
