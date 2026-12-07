@@ -81,9 +81,8 @@ From the Pixel 8 emulator. Each step is explained in the [feature walkthrough](d
 ## Install a preview build
 
 Preview builds are published as GitHub pre-releases on the
-[Releases page](https://github.com/gkthiruvathukal/jazz-scales-android/releases). The screenshots and feature list above describe the current source; **v0.1.0 is older** and lacks
-the theme choice, grouped scales, second piano and loading bar, among other changes. Each release has
-two files, for example `jazz-scales-v0.1.0.apk` and `jazz-scales-v0.1.0.apk.sha256`.
+[Releases page](https://github.com/gkthiruvathukal/jazz-scales-android/releases). Each release has
+two files, for example `jazz-scales-v0.1.1.apk` and `jazz-scales-v0.1.1.apk.sha256`.
 
 You need an Android 8.0 (API 26) or newer phone. You do **not** need a computer, USB debugging or
 developer mode:
@@ -97,11 +96,11 @@ developer mode:
    **Continue** to use the app, or **Quit** to leave. The **About** button at the top shows the
    version, the copyright and the credits.
 
-To check the download, compare `sha256sum jazz-scales-v0.1.0.apk` with the `.sha256` file. A new
+To check the download, compare `sha256sum jazz-scales-v0.1.1.apk` with the `.sha256` file. A new
 release installs over the previous one. If an update is refused with a signature error, uninstall
 the app first (this happens only if the signing key changed).
 
-You can also install from a computer with `adb install -r jazz-scales-v0.1.0.apk`, or build it
+You can also install from a computer with `adb install -r jazz-scales-v0.1.1.apk`, or build it
 yourself as described below.
 
 ## Build and run
