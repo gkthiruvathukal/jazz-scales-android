@@ -196,7 +196,7 @@ fun JazzScalesApp() {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Dropdown("Key", key, data.keys, Modifier.weight(1f)) { key = it; stop() }
-                Dropdown("Scale", scale, data.scales, Modifier.weight(2.2f)) { scale = it; stop() }
+                GroupedDropdown("Scale", scale, groupScales(data.scales), Modifier.weight(2.2f)) { scale = it; stop() }
             }
 
             val patternIndex = INTERVAL_PATTERNS.indexOfFirst { it.id == patternId }.coerceAtLeast(0)
@@ -306,22 +306,35 @@ fun JazzScalesApp() {
 }
 
 /** The instrument dropdown, with a heading above each group of sounds. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun InstrumentPicker(selected: Instrument, modifier: Modifier, onSelect: (Instrument) -> Unit) {
+    val groups = INSTRUMENTS.groupBy { it.group }.map { (group, items) -> group to items.map { it.label } }
+    GroupedDropdown("Instrument", selected.label, groups, modifier) { label -> onSelect(INSTRUMENTS.first { it.label == label }) }
+}
+
+/** A dropdown whose options are listed under group headings. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun GroupedDropdown(
+    label: String,
+    value: String,
+    groups: List<Pair<String, List<String>>>,
+    modifier: Modifier,
+    onSelect: (String) -> Unit,
+) {
     var expanded by remember { mutableStateOf(false) }
     ExposedDropdownMenuBox(expanded, { expanded = it }, modifier) {
         OutlinedTextField(
-            value = selected.label,
+            value = value,
             onValueChange = {},
             readOnly = true,
             singleLine = true,
-            label = { Text("Instrument") },
+            label = { Text(label) },
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             modifier = Modifier.menuAnchor(MenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
         )
         ExposedDropdownMenu(expanded, { expanded = false }) {
-            INSTRUMENTS.groupBy { it.group }.forEach { (group, items) ->
+            groups.forEach { (group, items) ->
                 Text(
                     group,
                     style = MaterialTheme.typography.labelMedium,
@@ -329,7 +342,7 @@ private fun InstrumentPicker(selected: Instrument, modifier: Modifier, onSelect:
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 )
                 items.forEach {
-                    DropdownMenuItem(text = { Text(it.label) }, onClick = { onSelect(it); expanded = false })
+                    DropdownMenuItem(text = { Text(it) }, onClick = { onSelect(it); expanded = false })
                 }
             }
         }

@@ -23,7 +23,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 
 ## 3. Settings and app chrome
 - [x] Persist last key, scale, pattern, tempo and loop (SharedPreferences; move to DataStore if settings grow)
-- [ ] Scale picker grouped by family, as in the web app: major, melodic minor and harmonic minor modes, then other scales (`SCALE_GROUPS` in `main.ts`)
+- [x] Scale picker grouped by family, as in the web app (`ScaleGroups.kt`)
 - [ ] In-app dark / light / system theme toggle
 - [x] Version shown in the app (About dialog); link to releases still to add
 - [x] About dialog with copyright and credits; still to add: project description, free-for-all statement, links, QR codes (GitHub Sponsors, Loyola CS giving)
