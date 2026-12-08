@@ -49,6 +49,7 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 ## 6. Platform quality
 - [ ] Adaptive launcher icon (currently a placeholder)
 - [ ] Accessibility: content descriptions or a text alternative for the staff; TalkBack pass
+- [ ] Accessibility bug: the Play/Pause/Resume/Loading button exposes no text to accessibility services
 - [ ] Tablet and landscape layouts
 - [ ] Audio focus handling; optional background playback with a media notification
 - [ ] Full listening test of v0.1.1 on a physical Pixel 8 (v0.1.0 had a first try), including audio latency; settles issues #1 and #2

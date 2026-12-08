@@ -108,6 +108,11 @@ Physical phone: either enable Developer options → USB debugging, connect, and 
 README's "Install a preview build"). A CI-built APK and a locally built one are signed with different
 keys, so switching between them needs an uninstall first.
 
+Demo video: `tools/make-demo-video.py` (README "Demo video"; `demo-video.yml` runs it by hand on
+GitHub). It finds controls by their on-screen text, so renaming a control, scale or instrument means
+updating its `storyboard()`. Things it relies on: reading the screen with `uiautomator` takes ~2 s and
+far longer while notes play; the Play button has no text in the accessibility tree.
+
 Checks CI runs (run them before pushing): `./gradlew assembleDebug lint testDebugUnitTest`.
 
 ## Layout
@@ -130,8 +135,8 @@ app/src/main/java/org/gkt/jazzscales/
 app/src/main/res/drawable-nodpi/logo.png   splash/About logo (the web app's ii-V-I icon; placeholder)
 app/src/main/res/drawable/qr_*.xml         QR codes for About, converted from the web app's SVGs
 app/src/test/java/...  SwingTest, SequenceParityTest, InstrumentsTest, ScaleGroupsTest, NoteQueueTest; resources/sequence-fixtures.json
-tools/             gen-sequence-fixtures.mjs, extract-gm-samples.mjs, setup-env.sh, run-emulator.sh
-.github/workflows/ build.yml (every push/PR), release.yml (tags only)
+tools/             gen-sequence-fixtures.mjs, extract-gm-samples.mjs, setup-env.sh, run-emulator.sh, make-demo-video.py
+.github/workflows/ build.yml (every push/PR), release.yml (tags only), demo-video.yml (by hand)
 app/src/main/assets/
   scales.json      copied verbatim from ../jazz-patterns/projects/web/src/data/scales.json
   Bravura.otf      SMuFL music font (SIL OFL)

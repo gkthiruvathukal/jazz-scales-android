@@ -11,7 +11,8 @@ change that affects them (see [Keeping this current](#keeping-this-current)). Di
 
 ## 1. Components and data flow
 
-Thick-bordered boxes have no Android dependency.
+Thick-bordered boxes have no Android dependency. (`tools/make-demo-video.py` is not shown: it records a
+built app in an emulator and feeds nothing into it.)
 
 ```mermaid
 flowchart TB

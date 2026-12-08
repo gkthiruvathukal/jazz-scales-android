@@ -167,6 +167,28 @@ The emulator and macOS setup notes are in [AGENTS.md](AGENTS.md). Every push and
 built, linted and tested by [GitHub Actions](.github/workflows/build.yml), and the debug APK is
 attached to each run as an artifact.
 
+## Demo video
+
+A script records a captioned portrait video of the app, with sound, from an Android emulator:
+
+```bash
+tools/make-demo-video.py                       # about 30 seconds -> build/demo/jazz-scales-demo.mp4
+tools/make-demo-video.py --duration 180 --output ~/Desktop/jazz-scales.mp4   # every feature
+tools/make-demo-video.py --duration 90 --list  # which scenes fit, without recording
+```
+
+`--duration` (15 to 600 seconds) sets how many scenes are included and how long each one plays. From
+180 up, every feature is shown. Whatever is selected always plays a whole phrase, and menus take time,
+so the result can run longer than asked (180 gives about 3½ minutes). It needs [scrcpy](https://github.com/Genymobile/scrcpy) 2.0 or newer,
+ffmpeg and ImageMagick (`brew install scrcpy ffmpeg imagemagick`), plus the build setup above. It
+builds the current source (or takes `--apk FILE`), starts a hidden emulator if none is running, and
+fails if a playing scene has no sound. It uninstalls and reinstalls the app **on the emulator**, and
+never touches a phone.
+
+On GitHub, run **Actions → [Demo video](.github/workflows/demo-video.yml) → Run workflow**, enter a
+duration, and download the video from the run's artifacts. Scenes and captions are listed near the top
+of the script.
+
 ## Releasing
 
 Releases are built by [a second workflow](.github/workflows/release.yml) that runs **only when a
