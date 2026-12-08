@@ -136,7 +136,7 @@ app/src/main/res/drawable-nodpi/logo.png   splash/About logo (the web app's ii-V
 app/src/main/res/drawable/qr_*.xml         QR codes for About, converted from the web app's SVGs
 app/src/test/java/...  SwingTest, SequenceParityTest, InstrumentsTest, ScaleGroupsTest, NoteQueueTest; resources/sequence-fixtures.json
 tools/             gen-sequence-fixtures.mjs, extract-gm-samples.mjs, setup-env.sh, run-emulator.sh, make-demo-video.py
-.github/workflows/ build.yml (every push/PR), release.yml (tags only), demo-video.yml (by hand)
+.github/workflows/ build.yml (every push/PR), release.yml (tags only), demo-video.yml (point releases, or by hand)
 app/src/main/assets/
   scales.json      copied verbatim from ../jazz-patterns/projects/web/src/data/scales.json
   Bravura.otf      SMuFL music font (SIL OFL)
@@ -206,18 +206,21 @@ controls out of a settings menu (see Working agreements).
 
 ## Releasing
 
-`.github/workflows/release.yml` runs when a tag `vX.Y.Z` is pushed. It takes the app version from the
-tag, runs the unit tests, builds a signed release APK, verifies
-the signature with `apksigner`, and publishes a GitHub **pre-release** with two files:
-`jazz-scales-vX.Y.Z.apk` and `jazz-scales-vX.Y.Z.apk.sha256`.
+`.github/workflows/release.yml` runs when a version tag is pushed. It takes the app version from the
+tag, runs the unit tests, builds a signed release APK, verifies the signature with `apksigner`, and
+publishes a GitHub **pre-release** with `jazz-scales-vTAG.apk` and its `.sha256`.
+
+Two kinds of tag: **point releases** `vX.Y` (`v0.2`) and **patches** `vX.Y.Z` (`v0.2.1`). Only point
+releases also get a demo video: a second job calls `demo-video.yml`, which records the released APK
+(180 s) and attaches `jazz-scales-vX.Y-demo.mp4`. A failed video leaves the release in place; run
+**Demo video** by hand with the tag to add it.
 
 The tag is the single source of truth for the version: there is no `versionName` to edit.
 `build.gradle.kts` derives `versionName` from the tag (the workflow passes it as `APP_VERSION`; local
-builds use `git describe`, e.g. `0.1.0-3-gabc1234`, or `0.0.0-dev` with no tags) and `versionCode`
-as major*10000 + minor*100 + patch, so keep minor and patch under 100. Tags must look like `v0.1.0`
-or `v0.1.0-label`.
+builds use `git describe`, e.g. `0.2-3-gabc1234`, or `0.0.0-dev` with no tags) and `versionCode` as
+major*10000 + minor*100 + patch (a point release is patch 0), so keep minor and patch under 100.
 
-To cut a release: commit and push to main, then `git tag v0.1.0 && git push origin v0.1.0`.
+To cut a release: commit and push to main, then `git tag v0.3 && git push origin v0.3`.
 
 Signing uses four repository secrets: `ANDROID_KEYSTORE_BASE64` (the keystore, base64),
 `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Gradle reads them as the

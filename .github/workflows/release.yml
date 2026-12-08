@@ -1,6 +1,7 @@
 name: Release
 
-# Push a tag such as v0.1.0 to build a signed APK and publish it as a GitHub pre-release.
+# Push a tag to build a signed APK and publish it as a GitHub pre-release.
+# Point releases (v0.2) also get a demo video; patch releases (v0.2.1) do not.
 # The tag sets the app's versionName and versionCode; there is nothing to bump in the source.
 on:
   push:
@@ -13,6 +14,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      point: ${{ steps.version.outputs.point }}
     steps:
       - uses: actions/checkout@v4
 
@@ -24,14 +27,18 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Take the version from the tag
+        id: version
         run: |
-          if ! echo "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
-            echo "::error::Tag $GITHUB_REF_NAME is not of the form vX.Y.Z or vX.Y.Z-label"
+          if ! echo "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+(\.[0-9]+)?(-[0-9A-Za-z.]+)?$'; then
+            echo "::error::Tag $GITHUB_REF_NAME is not of the form vX.Y, vX.Y.Z or either with -label"
             exit 1
           fi
           # Gradle reads APP_VERSION for versionName and versionCode.
           echo "APP_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
           echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          if echo "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+$'; then
+            echo "point=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Decode signing key
         env:
@@ -74,3 +81,12 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/* \
             --title "Jazz Scales $GITHUB_REF_NAME (developer preview)" \
             --notes-file notes.md --generate-notes --prerelease
+
+  # A separate job, so a failed recording never holds up the release itself.
+  video:
+    needs: release
+    if: needs.release.outputs.point == 'true'
+    uses: ./.github/workflows/demo-video.yml
+    with:
+      tag: ${{ github.ref_name }}
+      duration: '180'

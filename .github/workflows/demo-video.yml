@@ -1,19 +1,30 @@
 name: Demo video
 
-# Start by hand: Actions → Demo video → Run workflow. The video is attached to the run as an artifact.
+# Records a demo video. The release workflow calls it for point releases, which attaches the video to the
+# release. To run by hand: Actions → Demo video → Run workflow. The video is always kept with the run.
 on:
   workflow_dispatch:
     inputs:
       duration:
-        description: Length in seconds (15 to 600)
-        default: '30'
-
-permissions:
-  contents: read
+        description: Length in seconds (15 to 600; 180 shows every feature)
+        default: '180'
+      tag:
+        description: Release to record and attach the video to (empty records the current source)
+        default: ''
+  workflow_call:
+    inputs:
+      duration:
+        type: string
+        default: '180'
+      tag:
+        type: string
+        default: ''
 
 jobs:
   video:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # to attach the video to a release
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +51,19 @@ jobs:
           echo "$RUNNER_TEMP/scrcpy" >> "$GITHUB_PATH"
 
       - name: Build the app
-        run: ./gradlew assembleDebug
+        if: inputs.tag == ''
+        run: |
+          ./gradlew assembleDebug
+          echo "APK=app/build/outputs/apk/debug/app-debug.apk" >> "$GITHUB_ENV"
+
+      - name: Fetch the released app
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          gh release download "$TAG" --pattern "jazz-scales-$TAG.apk" --dir "$RUNNER_TEMP/apk"
+          echo "APK=$RUNNER_TEMP/apk/jazz-scales-$TAG.apk" >> "$GITHUB_ENV"
 
       - name: Allow hardware acceleration for the emulator
         run: |
@@ -60,7 +83,7 @@ jobs:
           disable-animations: false
           # Not -no-audio (the action's default): the recording needs the device's audio.
           emulator-options: -no-window -gpu swiftshader_indirect -no-boot-anim -camera-back none
-          script: python3 -u tools/make-demo-video.py --duration "$DURATION" --apk app/build/outputs/apk/debug/app-debug.apk --output build/demo/jazz-scales-demo.mp4
+          script: python3 -u tools/make-demo-video.py --duration "$DURATION" --apk "$APK" --output build/demo/jazz-scales-demo.mp4
 
       - name: Upload the video
         if: always()
@@ -72,3 +95,12 @@ jobs:
             build/demo/work/scrcpy.log
             build/demo/work/scenes.json
           if-no-files-found: warn
+
+      - name: Attach the video to the release
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          cp build/demo/jazz-scales-demo.mp4 "jazz-scales-$TAG-demo.mp4"
+          gh release upload "$TAG" "jazz-scales-$TAG-demo.mp4" --clobber

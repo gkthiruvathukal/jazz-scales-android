@@ -6,8 +6,9 @@ plugins {
 
 // The git tag is the single source of truth for the version. The release workflow passes the tag
 // (minus its "v") as APP_VERSION; local builds use `git describe`, giving e.g. 0.1.0-3-gabc1234
-// between tags, or 0.0.0-dev when there are no tags. versionCode is major*10000 + minor*100 +
-// patch from the leading x.y.z (so keep minor and patch under 100), which rises with every release.
+// between tags, or 0.0.0-dev when there are no tags. Point releases are x.y (0.2) and patches x.y.z
+// (0.2.1). versionCode is major*10000 + minor*100 + patch (a point release is patch 0), so keep minor
+// and patch under 100; it rises with every release.
 fun gitDescribe(): String? = runCatching {
     val p = ProcessBuilder("git", "describe", "--tags", "--match", "v[0-9]*", "--dirty")
         .directory(rootDir).redirectErrorStream(false).start()
@@ -16,8 +17,8 @@ fun gitDescribe(): String? = runCatching {
 }.getOrNull()
 
 val appVersionName: String = (System.getenv("APP_VERSION") ?: gitDescribe())?.removePrefix("v") ?: "0.0.0-dev"
-val appVersionCode: Int = Regex("""^(\d+)\.(\d+)\.(\d+)""").find(appVersionName)
-    ?.destructured?.let { (major, minor, patch) -> major.toInt() * 10000 + minor.toInt() * 100 + patch.toInt() }
+val appVersionCode: Int = Regex("""^(\d+)\.(\d+)(?:\.(\d+))?""").find(appVersionName)
+    ?.destructured?.let { (major, minor, patch) -> major.toInt() * 10000 + minor.toInt() * 100 + (patch.toIntOrNull() ?: 0) }
     ?.coerceAtLeast(1) ?: 1
 
 android {

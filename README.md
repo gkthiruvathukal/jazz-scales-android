@@ -105,7 +105,8 @@ From the Pixel 8 emulator. Each step is explained in the [feature walkthrough](d
 
 Preview builds are published as GitHub pre-releases on the
 [Releases page](https://github.com/gkthiruvathukal/jazz-scales-android/releases). Each release has
-two files, for example `jazz-scales-v0.1.1.apk` and `jazz-scales-v0.1.1.apk.sha256`.
+the app and its checksum, for example `jazz-scales-v0.2.apk` and `jazz-scales-v0.2.apk.sha256`.
+Point releases (`v0.2`, `v0.3`) also have a demo video, `jazz-scales-v0.2-demo.mp4`.
 
 You need an Android 8.0 (API 26) or newer phone. You do **not** need a computer, USB debugging or
 developer mode:
@@ -119,11 +120,11 @@ developer mode:
    **Continue** to use the app, or **Quit** to leave. The **About** button at the top shows the
    version, the copyright and the credits.
 
-To check the download, compare `sha256sum jazz-scales-v0.1.1.apk` with the `.sha256` file. A new
+To check the download, compare `sha256sum jazz-scales-v0.2.apk` with the `.sha256` file. A new
 release installs over the previous one. If an update is refused with a signature error, uninstall
 the app first (this happens only if the signing key changed).
 
-You can also install from a computer with `adb install -r jazz-scales-v0.1.1.apk`, or build it
+You can also install from a computer with `adb install -r jazz-scales-v0.2.apk`, or build it
 yourself as described below.
 
 ## Build and run
@@ -195,19 +196,22 @@ Releases are built by [a second workflow](.github/workflows/release.yml) that ru
 version tag is pushed**. Pushes to `main` and pull requests run just the build and tests above.
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.2          # a point release; v0.2.1 would be a patch
+git push origin v0.2
 ```
 
 The workflow runs the unit tests, builds a signed release APK, checks the signature, and publishes a
-GitHub **pre-release** containing `jazz-scales-v0.1.0.apk` and its `.sha256` checksum.
+GitHub **pre-release** containing `jazz-scales-v0.2.apk` and its `.sha256` checksum. For a point
+release (`vX.Y`) it then records the demo video from that APK and attaches it, which takes about ten
+more minutes; patch releases (`vX.Y.Z`) get no video. If only the video fails, the release stands: run
+**Demo video** by hand with the tag to add it.
 
 **The tag is the only place the version lives.** There is no version number to edit in the source:
 
-- `versionName` is the tag without its `v` (`v0.1.0` gives `0.1.0`). Tags must look like `v0.1.0` or
-  `v0.1.0-label`; anything else fails the workflow.
+- `versionName` is the tag without its `v` (`v0.2` gives `0.2`). Tags must look like `v0.2`, `v0.2.1`,
+  or either with `-label`; anything else fails the workflow.
 - `versionCode`, which Android uses to decide whether an APK is newer, is computed as
-  major*10000 + minor*100 + patch (`v0.1.0` gives 100, `v0.1.1` gives 101, `v1.0.0` gives 10000), so
+  major*10000 + minor*100 + patch (`v0.1.1` gives 101, `v0.2` gives 200, `v1.0` gives 10000), so
   keep minor and patch below 100.
 - Local builds use `git describe`, so a debug build shows something like `0.1.0-3-gabc1234` between
   tags, and `0.0.0-dev` before the first tag.
