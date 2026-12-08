@@ -2,7 +2,9 @@
 
 Native Android rebuild of the web app in `../jazz-patterns/projects/web` (TypeScript + Vite PWA).
 Goal: a good Material 3 Android app that follows platform guidelines, not a WebView wrapper.
-iOS may follow later; keep music logic in plain Kotlin so it can be shared.
+The iOS version is a separate Swift project in `../jazz-scales-ios`, worked on in its own sessions; no
+code is shared, so don't change it from here. If behavior changes here, tell the author it may need to
+change there too.
 
 ## Resume here (state as of 2026-12-06)
 

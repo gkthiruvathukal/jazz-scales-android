@@ -11,7 +11,7 @@ change that affects them (see [Keeping this current](#keeping-this-current)). Di
 
 ## 1. Components and data flow
 
-Thick-bordered boxes have no Android dependency and could be shared with another platform.
+Thick-bordered boxes have no Android dependency.
 
 ```mermaid
 flowchart TB
@@ -210,8 +210,8 @@ Known awkward points, recorded so they are not mistaken for intent. None is sche
   and `paused` in `SamplePlayer`. The states in diagram 3 exist in no single type.
 - **The screen holds everything:** `JazzScalesApp` owns settings, persistence and transport; there is no
   view model.
-- **Sharing with iOS is only partly possible:** `Scales.kt` holds portable logic together with an Android
-  loader and `org.json`.
+- **Portable logic is mixed with platform code:** `Scales.kt` holds the music logic together with an
+  Android loader and `org.json`.
 - **Nothing reacts to the app going to the background** or losing audio focus (see [TODO.md](../TODO.md)).
 
 ## Keeping this current

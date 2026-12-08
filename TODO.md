@@ -65,5 +65,5 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
   Revisit only if instrument samples grow too large to bundle.
 
 ## Later
-- [ ] iOS: share the Kotlin music logic (Kotlin Multiplatform / Compose Multiplatform) or build a SwiftUI front end
+- [x] iOS: decided on a separate Swift/SwiftUI project (`../jazz-scales-ios`); its work is tracked there
 - [ ] Other jazz-patterns subprojects, such as the blues studies
