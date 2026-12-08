@@ -52,11 +52,11 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [ ] Accessibility bug: the Play/Pause/Resume/Loading button exposes no text to accessibility services
 - [ ] Tablet and landscape layouts
 - [ ] Audio focus handling; optional background playback with a media notification
-- [ ] Full listening test of v0.1.1 on a physical Pixel 8 (v0.1.0 had a first try), including audio latency; settles issues #1 and #2
+- [ ] Full listening test of v0.2 on a physical Pixel 8 (v0.1.0 had a first try), including audio latency; settles issues #1 and #2
 
 ## 7. Release
 - [x] Tag-triggered release workflow with a signed APK and tag-derived versions
-- [x] Signing keystore generated (`~/.jazz-scales-signing/`, back it up), secrets set, v0.1.0 and v0.1.1 published
+- [x] Signing keystore generated (`~/.jazz-scales-signing/`, back it up), secrets set, v0.1.0, v0.1.1 and v0.2 published
 - [ ] R8-minified release build
 - [ ] Play Store listing: icon, screenshots, privacy statement (the app has no accounts and no network)
 - [x] CI build (GitHub Actions): build.yml on every push/PR, release.yml on tags

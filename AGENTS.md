@@ -6,21 +6,22 @@ The iOS version is a separate Swift project in `../jazz-scales-ios`, worked on i
 code is shared, so don't change it from here. If behavior changes here, tell the author it may need to
 change there too.
 
-## Resume here (state as of 2026-12-06)
+## Resume here (state as of 2026-12-07)
 
-**v0.1.1, a developer pre-release, is published** (2026-12-06):
-https://github.com/gkthiruvathukal/jazz-scales-android/releases/tag/v0.1.1 (signed APK + `.sha256`).
-Since v0.1.0: grouped scale menu, tempo 40-240, theme choice, fuller About dialog, audible-time
-highlight, second grand piano, loading progress bar, silent-sample fix. The published APK's checksum,
-version and signing certificate were checked; it has not been run on a device.
+**v0.2, a developer pre-release, is published**:
+https://github.com/gkthiruvathukal/jazz-scales-android/releases/tag/v0.2 (signed APK, `.sha256` and a
+3:48 demo video recorded by CI). Its app is the same as v0.1.1 apart from the version; what is new is
+the demo video tooling, the point/patch release scheme and docs. The published v0.2 APK has run only in
+CI's emulator (while recording).
 
 The author has tried v0.1.0 on a Pixel 8 and noticed a delay on the non-piano instruments. The likely
 cause is first-use decoding (not timed). The author chose **not** to cache decoded audio for now, as
 long as users can see that loading is happening.
 
 **Next up**
-1. The author installs v0.1.1 on the Pixel 8. Fixes ship as `v0.1.2`; never reuse or move a
-   published tag.
+1. The author installs v0.2 on the Pixel 8. Fixes ship as `v0.2.1`; never reuse or move a published
+   tag. A good first fix: the Play button has no accessibility label (see TODO.md). Also check whether
+   playback continues after leaving the app.
 2. By ear on the phone: note release (#1), octave extremes ±3 (#2, including the pitch-shifted high
    notes), highlight sync, the loading delay, and the new Acoustic Grand Piano.
 3. Then [TODO.md](TODO.md): adaptive launcher icon (also the Android 12+ system splash), status-bar
