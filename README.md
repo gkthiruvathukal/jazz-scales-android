@@ -14,6 +14,9 @@ WebView wrapper, so it follows Android conventions and works without a network c
 
 The app is free for anyone to use. It has no accounts, no ads, no analytics and no network access.
 
+**▶ [Watch the demo](https://github.com/gkthiruvathukal/jazz-scales-android/releases/download/v0.2/jazz-scales-v0.2-demo.mp4)**
+(v0.2, under 4 minutes, with sound; 7 MB, downloads to play).
+
 > **Status: developer preview.** This is an early, unfinished version for testing. You use it at
 > your own risk, and there is no guarantee of future support. The app asks you to acknowledge this
 > the first time you open it. It has had a first try on a Pixel 8; most checking so far is in

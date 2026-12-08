@@ -221,6 +221,9 @@ The tag is the single source of truth for the version: there is no `versionName`
 builds use `git describe`, e.g. `0.2-3-gabc1234`, or `0.0.0-dev` with no tags) and `versionCode` as
 major*10000 + minor*100 + patch (a point release is patch 0), so keep minor and patch under 100.
 
+After a point release, once its video is attached, point the README's **Watch the demo** link (URL
+and version) at the new one. Patches leave it alone.
+
 To cut a release: commit and push to main, then `git tag v0.3 && git push origin v0.3`.
 
 Signing uses four repository secrets: `ANDROID_KEYSTORE_BASE64` (the keystore, base64),

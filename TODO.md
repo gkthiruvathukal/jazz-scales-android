@@ -58,6 +58,8 @@ Done so far is described in [AGENTS.md](AGENTS.md). Items are in suggested order
 - [x] Tag-triggered release workflow with a signed APK and tag-derived versions
 - [x] Signing keystore generated (`~/.jazz-scales-signing/`, back it up), secrets set, v0.1.0, v0.1.1 and v0.2 published
 - [ ] R8-minified release build
+- [ ] Demo video that plays in the browser and updates itself: a GitHub Pages page published by the release workflow (the author expects to do this later)
+- [ ] Optionally publish the demo on YouTube and link it from the README (credit: FluidR3_GM by Frank Wen, CC BY 3.0)
 - [ ] Play Store listing: icon, screenshots, privacy statement (the app has no accounts and no network)
 - [x] CI build (GitHub Actions): build.yml on every push/PR, release.yml on tags
 
